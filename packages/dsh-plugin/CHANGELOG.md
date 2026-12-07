@@ -1,5 +1,14 @@
 # 版本变化
 
+## 0.5.0
+
+### Minor Changes
+
+- Rename the project and package to **StarLite Desktop** (`starlite-desktop`) and update Rust dependencies:
+  
+  - **Rebrand to StarLite Desktop**: Rename the product (`StarLite Desktop`), GitHub repository (`StarCried/starlite-desktop`), npm package & DSH plugin (`starlite-desktop`), Windows executable (`starlite-desktop.exe`), Tauri identifier / AppData directory (`com.starcried.starlite-desktop`), executable override (`STARLITE_DESKTOP_EXE`), and deep-link protocol (`starlite://`), removing legacy `dsh-inochi2d-pet` identifiers.
+  - **Security update**: Upgrade `serde_json` from `1.0.151` to `1.0.157` in `Cargo.toml` / `Cargo.lock` to resolve `RUSTSEC-2026-0649` and `RUSTSEC-2026-0650`.
+
 ## 0.4.1
 
 ### Patch Changes
