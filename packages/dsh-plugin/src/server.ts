@@ -8,7 +8,7 @@ import {
   type PetStateSource,
   MAX_INTERACTION_BYTES, isOpaqueRef, parsePetInteraction,
   MAX_CONTROL_BYTES,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import type { BillingSource } from "./billing.js";
 import type {QuestionBridge} from "./questions.js";
 import type {SessionControl} from "./session-control.js";

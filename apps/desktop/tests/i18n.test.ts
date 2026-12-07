@@ -11,7 +11,7 @@ import { showModelImportHelp } from "../src/model-import-dialog.js";
 import { exampleLicenseText } from "../src/example-license.js";
 import type { PetSnapshot } from "../src/vendor-types.js";
 import type { ModelInspection } from "../src/types.js";
-import type { PetAnswer } from "@starcried/starlite-dsh-protocol";
+import type { PetAnswer } from "@starcried/starlite-desktop-protocol";
 
 afterEach(() => { setUiLocale("zh-CN"); document.body.replaceChildren(); });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOpaqueRef } from "@starcried/starlite-dsh-protocol";
+import { isOpaqueRef } from "@starcried/starlite-desktop-protocol";
 import {
   antigravityHooksConfig,
   antigravityMcpConfig,
@@ -13,7 +13,7 @@ describe("agent-bridge hook normalization", () => {
   it("maps Antigravity lifecycle hooks without leaking prompts, arguments, or full paths", () => {
     const base = {
       conversationId: "conv-secret-123",
-      cwd: "E:\\StarCried\\starlite-dsh",
+      cwd: "E:\\StarCried\\starlite-desktop",
       lastUserInput: "MY SECRET USER PROMPT",
       transcriptPath: "C:\\Users\\PC\\.gemini\\antigravity\\transcript.jsonl",
     };
@@ -25,7 +25,7 @@ describe("agent-bridge hook normalization", () => {
     expect(isOpaqueRef(start.sourceId)).toBe(true);
     expect(start.sourceId).not.toContain("conv-secret-123");
     expect(start.state).toBe("idle");
-    expect(start.sessionTitle).toBe("starlite-dsh");
+    expect(start.sessionTitle).toBe("starlite-desktop");
     expect(start.shouldLaunch).toBe(true);
 
     const thinking = normalizeHookEvent(

@@ -1,17 +1,17 @@
 {
-  "name": "dsh-starlite",
+  "name": "starlite-desktop",
   "version": "0.4.1",
-  "description": "StarLite: a lightweight Windows VRM companion for DeepSeek Harness (DSH), Codex, and Antigravity",
+  "description": "StarLite Desktop: a lightweight Windows VRM companion for DeepSeek Harness (DSH), Codex, and Antigravity",
   "type": "module",
   "license": "BSD-2-Clause",
   "author": "StarCried",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/StarCried/starlite-dsh.git",
+    "url": "git+https://github.com/StarCried/starlite-desktop.git",
     "directory": "packages/dsh-plugin"
   },
-  "homepage": "https://github.com/StarCried/starlite-dsh#readme",
-  "bugs": "https://github.com/StarCried/starlite-dsh/issues",
+  "homepage": "https://github.com/StarCried/starlite-desktop#readme",
+  "bugs": "https://github.com/StarCried/starlite-desktop/issues",
   "main": "./dist/index.js",
   "bin": { "starlite-bridge": "./dist/bridge.js" },
   "exports": {
@@ -36,7 +36,7 @@
     "pack:check": "pnpm build && pnpm pack --pack-destination .pack && node ../../tools/check-plugin-package.mjs"
   },
   "devDependencies": {
-    "@starcried/starlite-dsh-protocol": "workspace:*",
+    "@starcried/starlite-desktop-protocol": "workspace:*",
     "@types/node": "^24.10.0",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",

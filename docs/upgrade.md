@@ -2,7 +2,7 @@
 
 简体中文 · [English](upgrade.en.md)
 
-安装 `dsh-starlite` 使用 `latest`；精确版本、变化与来源查看 [npm](https://www.npmjs.com/package/dsh-starlite)、[版本变化](../packages/dsh-plugin/CHANGELOG.md) 和[正式发行](https://github.com/StarCried/starlite-dsh/releases)。历史验收保留在[兼容性记录](dsh-compatibility.md)。
+安装 `starlite-desktop` 使用 `latest`；精确版本、变化与来源查看 [npm](https://www.npmjs.com/package/starlite-desktop)、[版本变化](../packages/dsh-plugin/CHANGELOG.md) 和[正式发行](https://github.com/StarCried/starlite-desktop/releases)。历史验收保留在[兼容性记录](dsh-compatibility.md)。
 
 支持 Windows 11 x64 + WebView2，Host 可以是同机的官方 Windows DSH 桌面版、Windows 原生 CLI/Web 或 WSL2 CLI/Web。不同 Host／profile 要分别安装插件，但使用同一 Windows 用户的模型和偏好；一次只连接一个 Host。支持范围与实测 DSH 版本见 [兼容性记录](dsh-compatibility.md)。
 
@@ -17,12 +17,12 @@
 CLI/Web 在原来的 Windows 或 WSL 终端操作；将 `web` 换成实际 profile。若 DSH 版本没有更新入口，可以先移除同名插件，再安装正式版：
 
 ```sh
-dsh plugin --profile web remove dsh-starlite
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web remove starlite-desktop
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
-移除插件不会删除 Windows 端已导入的模型、动作映射或显示／隐私／气泡偏好。新版程序随插件准备，系统 WebView2 沿用现有安装；不要通过删除 AppData 来升级。已有微光可以复用本机缓存，独立模型版本是否更新以发行说明为准。不要同时保留旧名 `dsh-inochi2d-pet` 桥接和 `dsh-starlite`。
+移除插件不会删除 Windows 端已导入的模型、动作映射或显示／隐私／气泡偏好。新版程序随插件准备，系统 WebView2 沿用现有安装；不要通过删除 AppData 来升级。已有微光可以复用本机缓存，独立模型版本是否更新以发行说明为准。不要同时保留旧名 `dsh-starlite` 插件和 `starlite-desktop`。
 
 若需固定已公开版本，在包名后添加 `@版本号`；不要把本地候选当作 npm 已发布包。旧版本不保证读取未来格式的设置，降级前先核对发行说明，不要删除模型或设置来绕过错误。
 
@@ -70,6 +70,6 @@ dsh --profile web
 
 信息按资源数字卡、基础能力和可展开的详细统计分组，颜色同时配文字。三角面单项参考 [VRChat PC 档位](https://creators.vrchat.com/avatars/avatar-performance-ranking-system/)：不超过 32,000 为「优秀」，不超过 70,000 为「良好」，更高显示「偏高」。这是资源规模参考，不是整体 VRChat 评级或 FPS 预测；材质数并非材质槽、人形映射数并非整个骨架的骨骼数，不能照搬评级。动作等数量使用中性色，眨眼／眼球跟随分别显示「可用」「部分可用」或「未配置」，详细说明保留缺失能力的修复建议。
 
-通过 [问题模板](https://github.com/StarCried/starlite-dsh/issues/new/choose) 提供 StarLite 与 DSH 的实际版本、Host 形态、最小复现和预期／实际行为。模型问题优先说明 VRM0／VRM1、导出工具及检查提示，不要求公开上传私有模型；第三方素材必须遵守原许可。
+通过 [问题模板](https://github.com/StarCried/starlite-desktop/issues/new/choose) 提供 StarLite 与 DSH 的实际版本、Host 形态、最小复现和预期／实际行为。模型问题优先说明 VRM0／VRM1、导出工具及检查提示，不要求公开上传私有模型；第三方素材必须遵守原许可。
 
 不要附上 API Key、临时连接链接、DSH 凭据文件、真实会话内容或未脱敏的完整日志。安全问题请先阅读 [安全政策](../SECURITY.md)。

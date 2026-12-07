@@ -1,4 +1,4 @@
-# StarLite for DSH
+# StarLite Desktop
 
 简体中文 · [English](README.en.md)
 
@@ -6,7 +6,7 @@
 
 **[先看模型效果](https://starcried.github.io/)**：无需安装，用桌面浏览器体验博客中的微光；DSH、Codex 与 Antigravity 的工作状态同步、多窗口切窗与问答气泡需按下方方式安装。
 
-[最新正式版](https://github.com/StarCried/starlite-dsh/releases/latest)，需要 **Windows 11 x64 + WebView2**。原生支持 **DSH**（官方 Windows 桌面版、Windows 原生 CLI/Web、WSL2）、**Codex**（MCP + Hooks）与 **Antigravity**（MCP + Hooks + 公钥免密 Remote SSH），可单独安装，也可多 Agent 并行协作。[版本变化](packages/dsh-plugin/CHANGELOG.md) · [本地 Agent 与 SSH 接入指南](docs/agent-integration.md)
+[最新正式版](https://github.com/StarCried/starlite-desktop/releases/latest)，需要 **Windows 11 x64 + WebView2**。原生支持 **DSH**（官方 Windows 桌面版、Windows 原生 CLI/Web、WSL2）、**Codex**（MCP + Hooks）与 **Antigravity**（MCP + Hooks + 公钥免密 Remote SSH），可单独安装，也可多 Agent 并行协作。[版本变化](packages/dsh-plugin/CHANGELOG.md) · [本地 Agent 与 SSH 接入指南](docs/agent-integration.md)
 
 **快速开始**：[自己安装](#安装并体验微光) · [让 Agent 安装](#让-agent-帮你)
 
@@ -14,12 +14,12 @@
 
 ### DSH（官方 Windows 桌面版 / CLI/Web / WSL2）
 
-**官方 Windows 桌面版**：打开侧栏「插件 → 添加插件」，填入 `dsh-starlite`，安装后启用；如 DSH 提示需要重启，请从托盘退出后重新打开。
+**官方 Windows 桌面版**：打开侧栏「插件 → 添加插件」，填入 `starlite-desktop`，安装后启用；如 DSH 提示需要重启，请从托盘退出后重新打开。
 
 **CLI/Web（Windows 或 WSL2）**：给平时使用的 DSH profile 安装插件，然后启动：
 
 ```sh
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
@@ -27,10 +27,10 @@ dsh --profile web
 
 ### Codex / Antigravity（可独立使用，也可与 DSH 并行）
 
-不安装 DSH 也能直接使用。在 Windows 终端全局安装 `dsh-starlite`，然后按所用 Agent 生成接入配置（已有 DSH 插件可直接复用其中的 `dist/bridge.js`）：
+不安装 DSH 也能直接使用。在 Windows 终端全局安装 `starlite-desktop`，然后按所用 Agent 生成接入配置（已有 DSH 插件可直接复用其中的 `dist/bridge.js`）：
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 # 或 Antigravity（本机）：
 starlite-bridge snippet antigravity
@@ -49,10 +49,10 @@ starlite-bridge ssh-install <host>
 把下面这段发给正在使用的 **DSH**、**Codex** 或 **Antigravity**，它会按文档识别你的环境并完成安装：
 
 ```text
-请先阅读以下对应文档，为我正在使用的 Agent 安装 npm 已发布的 dsh-starlite：
-- 若为 DeepSeek Harness (DSH)：阅读 https://github.com/StarCried/starlite-dsh/blob/main/docs/user-guide.md
+请先阅读以下对应文档，为我正在使用的 Agent 安装 npm 已发布的 starlite-desktop：
+- 若为 DeepSeek Harness (DSH)：阅读 https://github.com/StarCried/starlite-desktop/blob/main/docs/user-guide.md
   识别 Windows 桌面版、Windows CLI/Web 或 WSL2 及实际 profile，使用对应插件入口安装，不升级 DSH、不另开第二个 Host。
-- 若为 Codex 或 Antigravity（含 Remote SSH）：阅读 https://github.com/StarCried/starlite-dsh/blob/main/docs/agent-integration.md
+- 若为 Codex 或 Antigravity（含 Remote SSH）：阅读 https://github.com/StarCried/starlite-desktop/blob/main/docs/agent-integration.md
   使用 starlite-bridge snippet / ssh-install 生成并合并对应 MCP 与 Hooks 配置。
 保留已有模型和偏好，完成不调用付费模型 API 的本地检查，最后告诉我如何启动和打开设置。
 ```
@@ -61,7 +61,7 @@ starlite-bridge ssh-install <host>
 <summary>只想先了解用法？复制这个提示词</summary>
 
 ```text
-请阅读 https://github.com/StarCried/starlite-dsh/blob/main/docs/user-guide.md 和 https://github.com/StarCried/starlite-dsh/blob/main/docs/agent-integration.md
+请阅读 https://github.com/StarCried/starlite-desktop/blob/main/docs/user-guide.md 和 https://github.com/StarCried/starlite-desktop/blob/main/docs/agent-integration.md
 结合我正在使用的 DSH / Codex / Antigravity 环境，简要说明如何安装、启动、升级、换模型和设置气泡。
 这次只解释，不安装或修改配置。
 ```

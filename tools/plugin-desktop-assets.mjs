@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { assertPortableExecutable } from "./pack-portable.mjs";
 
 export const DESKTOP_ASSET_DIRECTORY = "packages/dsh-plugin/assets/windows-x64";
-export const DESKTOP_ASSET_FILES = ["dsh-inochi2d-pet.exe", "LICENSE", "THIRD_PARTY_LICENSES.txt", "manifest.json"];
+export const DESKTOP_ASSET_FILES = ["starlite-desktop.exe", "LICENSE", "THIRD_PARTY_LICENSES.txt", "manifest.json"];
 export const MAX_DESKTOP_BYTES = 64 * 1024 * 1024;
 export const MAX_MANIFEST_BYTES = 256 * 1024;
 const HASH = /^[0-9a-f]{64}$/u;
@@ -39,7 +39,7 @@ export function assertDesktopManifest(value, { allowLocalTest = true, expectedVe
   record(value.executable, ["file", "sha256", "bytes"]);
   if (![2,3].includes(value.schemaVersion) || value.platform !== "windows-x64" || typeof value.version !== "string" || !VERSION.test(value.version)
     || (expectedVersion !== undefined && value.version !== expectedVersion)
-    || value.executable.file !== "dsh-inochi2d-pet.exe" || typeof value.executable.sha256 !== "string" || !HASH.test(value.executable.sha256)
+    || value.executable.file !== "starlite-desktop.exe" || typeof value.executable.sha256 !== "string" || !HASH.test(value.executable.sha256)
     || !boundedBytes(value.executable.bytes)) throw Error("invalid desktop executable identity or version");
   if (value.schemaVersion === 2) assertDefaultModel(value.defaultModel, { allowLocalTest });
   else assertDefaultModelCatalog({schemaVersion:3,defaultModels:value.defaultModels}, {allowLocalTest});

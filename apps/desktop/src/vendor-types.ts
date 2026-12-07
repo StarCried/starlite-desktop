@@ -1,4 +1,4 @@
-export type { PetSnapshot, PetState } from "@starcried/starlite-dsh-protocol";
+export type { PetSnapshot, PetState } from "@starcried/starlite-desktop-protocol";
 
 export interface AnimationClip {
   name: string;

@@ -4,7 +4,7 @@ import { startStatusServer } from "../src/server.js";
 import { SessionControl } from "../src/session-control.js";
 import { DshStateAggregator } from "../src/aggregator.js";
 import { QuestionBridge } from "../src/questions.js";
-import type { ControlFrame } from "@starcried/starlite-dsh-protocol";
+import type { ControlFrame } from "@starcried/starlite-desktop-protocol";
 
 it("authenticates control transport, delegates questions during ownership, and never replays commands", async () => {
   const source = new DshStateAggregator(), questions = new QuestionBridge(source, async () => undefined), control = new SessionControl();

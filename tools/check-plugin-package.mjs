@@ -7,7 +7,7 @@ import { assertDesktopExecutable, assertDesktopManifest, manifestDefaultModels, 
 /** Validate the delivered archive, not only the assets staged for the next pack. */
 export async function checkPluginPackage(root, { allowLocalTest = true } = {}) {
   const packageJson = JSON.parse(await readFile(resolve(root, "packages/dsh-plugin/package.json"), "utf8"));
-  const archive = resolve(root, `packages/dsh-plugin/.pack/dsh-starlite-${packageJson.version}.tgz`);
+  const archive = resolve(root, `packages/dsh-plugin/.pack/starlite-desktop-${packageJson.version}.tgz`);
   const info = await stat(archive).catch(() => undefined);
   if (!info?.isFile() || info.size === 0 || info.size > 16 * 1024 * 1024) {
     throw new Error("packed DSH bundle is missing, empty, or unexpectedly large");
@@ -28,7 +28,7 @@ export async function checkPluginPackage(root, { allowLocalTest = true } = {}) {
   }
   const extract = (name, maxBuffer) => execFileSync("tar", ["-xOzf", tarArchive, name], { cwd: root, maxBuffer, windowsHide: true });
   const manifest = assertDesktopManifest(JSON.parse(extract("package/assets/windows-x64/manifest.json", MAX_MANIFEST_BYTES).toString("utf8")), { expectedVersion: packageJson.version, allowLocalTest });
-  assertDesktopExecutable(extract("package/assets/windows-x64/dsh-inochi2d-pet.exe", 64 * 1024 * 1024), manifest.executable);
+  assertDesktopExecutable(extract("package/assets/windows-x64/starlite-desktop.exe", 64 * 1024 * 1024), manifest.executable);
   for (const name of DESKTOP_ASSET_FILES) {
     const maximum = name === "manifest.json" ? MAX_MANIFEST_BYTES : name.endsWith(".exe") ? 64 * 1024 * 1024 : 8 * 1024 * 1024;
     const packed = extract(`package/assets/windows-x64/${name}`, maximum);

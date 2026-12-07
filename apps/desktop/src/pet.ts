@@ -9,7 +9,7 @@ import {
 } from "@tauri-apps/api/window";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { message } from "@tauri-apps/plugin-dialog";
-import {parsePetConnectionUrl, type ControlDesktopReport, type ControlFrame} from "@starcried/starlite-dsh-protocol";
+import {parsePetConnectionUrl, type ControlDesktopReport, type ControlFrame} from "@starcried/starlite-desktop-protocol";
 import type { PetSnapshot, WidgetController } from "./vendor-types.js";
 import type { DesktopSettings, ModelAdjustments } from "./types.js";
 import { StatusConnection } from "./connection.js";

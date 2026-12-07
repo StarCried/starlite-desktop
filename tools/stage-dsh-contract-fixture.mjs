@@ -17,7 +17,7 @@ export function contractExecutable() {
 export async function stageContractFixture(root) {
   const descriptor=resolve(root,"release-output/ci-default-model.json");
   for(const [path,bytes] of [
-    ["apps/desktop/src-tauri/target/release/dsh-inochi2d-pet.exe",contractExecutable()],
+    ["apps/desktop/src-tauri/target/release/starlite-desktop.exe",contractExecutable()],
     ["release-output/THIRD_PARTY_LICENSES.txt","Artwork-free contract-test fixture; not a public program build.\n"],
     ["release-output/ci-default-model.json",JSON.stringify({title:"CI artwork-free fixture",url:"http://127.0.0.1:1/fixture.vrm",sha256:"0".repeat(64),bytes:1,localTest:true})],
   ]) {

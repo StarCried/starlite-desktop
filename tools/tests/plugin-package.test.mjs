@@ -30,8 +30,8 @@ async function file(root, path, bytes) {
 async function fixture(defaultModel = model) {
   const root = await mkdtemp(join(tmpdir(), "starlite-package-")); temporary.push(root);
   const exe = executable();
-  const manifest = { schemaVersion: 2, version, platform: "windows-x64", executable: { file: "dsh-inochi2d-pet.exe", bytes: exe.length, sha256: sha256(exe) }, defaultModel };
-  const assets = { "dsh-inochi2d-pet.exe": exe, "manifest.json": json(manifest), "LICENSE": Buffer.from("Generated program notice"), "THIRD_PARTY_LICENSES.txt": Buffer.from("Generated dependency notice") };
+  const manifest = { schemaVersion: 2, version, platform: "windows-x64", executable: { file: "starlite-desktop.exe", bytes: exe.length, sha256: sha256(exe) }, defaultModel };
+  const assets = { "starlite-desktop.exe": exe, "manifest.json": json(manifest), "LICENSE": Buffer.from("Generated program notice"), "THIRD_PARTY_LICENSES.txt": Buffer.from("Generated dependency notice") };
   await file(root, "packages/dsh-plugin/package.json", json({ version }));
   await file(root, "packages/dsh-plugin/README.md", "Generated instructions");
   await file(root, "packages/dsh-plugin/README.en.md", "Generated English instructions");
@@ -40,12 +40,12 @@ async function fixture(defaultModel = model) {
     const files = {
       "LICENSE": Buffer.from("Generated bundle notice"), "README.md": Buffer.from("Generated instructions"), "README.en.md": Buffer.from("Generated English instructions"),
       "cordis.patch.yml": Buffer.from("[]"), "dist/bridge.js": Buffer.from("generated bridge"), "dist/client.js": Buffer.from("generated client"),
-      "dist/index.js": Buffer.from("generated host"), "dist/index.js.map": Buffer.from("{}"), "package.json": json({ name: "dsh-starlite", version }),
+      "dist/index.js": Buffer.from("generated host"), "dist/index.js.map": Buffer.from("{}"), "package.json": json({ name: "starlite-desktop", version }),
       ...Object.fromEntries(DESKTOP_ASSET_FILES.map(name => [`assets/windows-x64/${name}`, changes[name] ?? assets[name]])),
     };
     const source = join(root, "archive-source");
     for (const [name, bytes] of Object.entries(files)) await file(source, `package/${name}`, bytes);
-    const archive = join(root, `packages/dsh-plugin/.pack/dsh-starlite-${version}.tgz`);
+    const archive = join(root, `packages/dsh-plugin/.pack/starlite-desktop-${version}.tgz`);
     await mkdir(dirname(archive), { recursive: true });
     execFileSync("tar", ["-czf", relative(source, archive).split(sep).join("/"), ...Object.keys(files).map(name => `package/${name}`)], { cwd: source, windowsHide: true });
   }

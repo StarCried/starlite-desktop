@@ -77,7 +77,7 @@ async function prepare() {
   run("pnpm", ["check:dependencies"], checkout, env);
   run("pnpm", ["desktop:build"], checkout, env);
   const built = "apps/desktop/src-tauri/target/release";
-  run("pnpm", ["release:metadata", "--", `${built}/dsh-inochi2d-pet.exe`], checkout, env);
+  run("pnpm", ["release:metadata", "--", `${built}/starlite-desktop.exe`], checkout, env);
   run("pnpm", ["stage:plugin", "--", "release/default-models.json"], checkout, env);
   run("pnpm", ["pack:plugin"], checkout, env);
   run("pnpm", ["pack:portable"], checkout, env);
@@ -85,8 +85,8 @@ async function prepare() {
   const version = state.version;
   const sources = [
     [`packages/dsh-plugin/.pack/${PACKAGE}-${version}.tgz`, `${PACKAGE}-${version}.tgz`],
-    [`${built}/bundle/nsis/StarLite for DSH_${version}_x64-setup.exe`, `StarLite-for-DSH_${version}_x64-setup.exe`],
-    [`release-output/StarLite-for-DSH_${version}_x64-portable.zip`, `StarLite-for-DSH_${version}_x64-portable.zip`],
+    [`${built}/bundle/nsis/StarLite Desktop_${version}_x64-setup.exe`, `StarLite-Desktop_${version}_x64-setup.exe`],
+    [`release-output/StarLite-Desktop_${version}_x64-portable.zip`, `StarLite-Desktop_${version}_x64-portable.zip`],
     ["release-output/sbom.cdx.json", "sbom.cdx.json"],
     ["release-output/THIRD_PARTY_LICENSES.txt", "THIRD_PARTY_LICENSES.txt"],
   ];
@@ -205,7 +205,7 @@ async function deliver(publish) {
     if (!existing) run("npm", ["publish", join(directory, manifest.packages[0].file), "--tag", manifest.channel, "--access", "public", "--ignore-scripts"], root);
     if (!release) {
       const notes = join(directory, "release-notes.md"); await writeFile(notes, manifest.notes);
-      run("gh", ["release", "create", manifest.tag, "--draft", "--repo", REPOSITORY, "--target", manifest.sourceRevision, "--title", `StarLite for DSH ${manifest.version}`, "--notes-file", notes, ...(manifest.channel === "alpha" ? ["--prerelease"] : [])]);
+      run("gh", ["release", "create", manifest.tag, "--draft", "--repo", REPOSITORY, "--target", manifest.sourceRevision, "--title", `StarLite Desktop ${manifest.version}`, "--notes-file", notes, ...(manifest.channel === "alpha" ? ["--prerelease"] : [])]);
       release = {assets: [], draft: true};
     }
     const missing = manifest.files.filter(file => !release.assets.some(asset => asset.name === file.file));

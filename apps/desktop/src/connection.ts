@@ -11,7 +11,7 @@ import {
   type PetInteraction,type PetAnswer,
   MAX_CONTROL_BYTES, parseControlFrame, parseControlDesktopReport, parseControlAck, parseControlRelease,
   type ControlFrame, type ControlDesktopReport, type ControlAck, type ControlRelease,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 
 const HEARTBEAT_TIMEOUT_MS = 45_000;
 const MAX_RECONNECT_DELAY_MS = 5_000;

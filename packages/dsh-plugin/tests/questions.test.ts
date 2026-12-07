@@ -1,7 +1,7 @@
 import {expect,it,vi} from "vitest";
 import {DshStateAggregator} from "../src/aggregator.js";
 import {QuestionBridge} from "../src/questions.js";
-import type {PetSnapshot} from "@starcried/starlite-dsh-protocol";
+import type {PetSnapshot} from "@starcried/starlite-desktop-protocol";
 async function fixture(){const snapshots:PetSnapshot[]=[];const aggregator=new DshStateAggregator();await aggregator.start(s=>snapshots.push(s));const open=vi.fn(async()=>{}),bridge=new QuestionBridge(aggregator,open);bridge.setConnected(true);bridge.setEnabled(true);return {bridge,aggregator,snapshots,open}}
 const questions=[{id:"q",question:"Pick",options:[{label:"Yes"},{label:"No"}]}];
 it.each([false,true])("delegates an approval-intent batch to DSH without publishing it (mixed=%s)",async mixed=>{

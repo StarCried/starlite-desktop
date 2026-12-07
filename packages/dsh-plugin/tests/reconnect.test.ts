@@ -6,7 +6,7 @@ import { startCompanionReconnectWatcher } from "../src/reconnect.js";
 
 const TOKEN_A = "A".repeat(43);
 const TOKEN_B = "B".repeat(43);
-const DSH_URL = `dsh-inochi2d-pet://connect?port=41234&token=${"a".repeat(43)}&instance=12345678-1234-4234-8234-123456789abc`;
+const DSH_URL = `starlite://connect?port=41234&token=${"a".repeat(43)}&instance=12345678-1234-4234-8234-123456789abc`;
 
 describe("DSH companion reconnect watcher", () => {
   it("re-announces once when a new StarLite companion replaces a disconnected one, and stays silent on 409 or missing hub", async () => {

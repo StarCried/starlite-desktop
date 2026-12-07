@@ -5,10 +5,10 @@ import {
   HUB_PROTOCOL_VERSION,
   parseHubRuntimeDescriptor,
   type HubRuntimeDescriptor,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import { companionEnvironment, type WindowsCompanionHost } from "./launcher.js";
 
-const DEFAULT_APP_ID = "com.starcried.dsh-inochi2d-pet";
+const DEFAULT_APP_ID = "com.starcried.starlite-desktop";
 const DEFAULT_POLL_MS = 5_000;
 const REQUEST_TIMEOUT_MS = 1_500;
 

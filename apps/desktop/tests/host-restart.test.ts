@@ -11,7 +11,7 @@ it("reuses one connection controller across real Host shutdown/restart without t
   const host=async()=>{
     const server=await startStatusServer({async start(emit){emit({protocolVersion:1,sequence:0,emittedAt:1,state:"idle"});},async stop(){}});
     servers.push(server);
-    return {server,url:`dsh-inochi2d-pet://connect?port=${server.port}&token=${server.token}&instance=${randomUUID()}`};
+    return {server,url:`starlite://connect?port=${server.port}&token=${server.token}&instance=${randomUUID()}`};
   };
   try {
     let current=await host();connection.connect(current.url);

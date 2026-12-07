@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import {afterEach,describe,expect,it,vi} from "vitest";
-import type {PetInteraction,PetSnapshot} from "@starcried/starlite-dsh-protocol";
+import type {PetInteraction,PetSnapshot} from "@starcried/starlite-desktop-protocol";
 import {WorkBubble} from "../src/work-bubble.js";
 
 const requestId="123e4567-e89b-42d3-a456-426614174001",sessionRef="123e4567-e89b-42d3-a456-426614174000";

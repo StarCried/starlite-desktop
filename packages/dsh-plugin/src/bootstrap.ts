@@ -5,7 +5,7 @@ import { isAbsolute, join, parse, resolve, sep } from "node:path";
 
 const LIMIT = 64 * 1024 * 1024;
 const NOTICE_LIMIT = 8 * 1024 * 1024;
-const EXECUTABLE = "dsh-inochi2d-pet.exe";
+const EXECUTABLE = "starlite-desktop.exe";
 const NOTICES = ["LICENSE", "THIRD_PARTY_LICENSES.txt"] as const;
 const RELEASE_REDIRECT_LIMIT = 3;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);

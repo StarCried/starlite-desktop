@@ -2,12 +2,12 @@
 
 [简体中文](upgrade.md) · English · [User guide](user-guide.en.md)
 
-Installing `dsh-starlite` selects `latest`. Check [npm](https://www.npmjs.com/package/dsh-starlite), the [changelog](../packages/dsh-plugin/CHANGELOG.md), and [releases](https://github.com/StarCried/starlite-dsh/releases) for exact versions and sources. Historical checks remain in the [compatibility record](dsh-compatibility.md).
+Installing `starlite-desktop` selects `latest`. Check [npm](https://www.npmjs.com/package/starlite-desktop), the [changelog](../packages/dsh-plugin/CHANGELOG.md), and [releases](https://github.com/StarCried/starlite-desktop/releases) for exact versions and sources. Historical checks remain in the [compatibility record](dsh-compatibility.md).
 
 ## Upgrade safely
 
 1. Fully exit the DSH Host. For Desktop, use the tray; × only hides its window.
-2. Quit StarLite, update `dsh-starlite` in the same profile, then start DSH again.
+2. Quit StarLite, update `starlite-desktop` in the same profile, then start DSH again.
 3. Confirm your selected model, motion mappings, privacy settings, size, and bubbles are preserved.
 
 The plugin prepares its matching Windows program automatically. User data is separate from the program cache. No installer, administrator permission, Rust toolchain, or manual EXE path is needed. Existing Inochi2D data is preserved but disabled in this release.
@@ -22,7 +22,7 @@ Check that the active Host/profile has the plugin installed and enabled, Windows
 
 An example marked **Pending download** needs a DSH restart. Check access to the pinned HTTPS source if downloading fails. Existing user models remain unchanged.
 
-For a damaged program cache, fully exit DSH and StarLite, open `%LOCALAPPDATA%\StarCried\StarLite\companions` in Explorer, and remove only the affected version/hash subdirectory. Restart DSH to restage it. Do not remove `%APPDATA%\com.starcried.dsh-inochi2d-pet`, which contains user models and preferences.
+For a damaged program cache, fully exit DSH and StarLite, open `%LOCALAPPDATA%\StarCried\StarLite\companions` in Explorer, and remove only the affected version/hash subdirectory. Restart DSH to restage it. Do not remove `%APPDATA%\com.starcried.starlite-desktop`, which contains user models and preferences.
 
 ## Model, pose, or tracking problems
 

@@ -5,7 +5,7 @@ import {
   type PetSnapshot,
   type PetSource,
   type PetState,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 
 const COMPLETED_LATCH_MS = 6_000;
 const ERROR_LATCH_MS = 8_000;

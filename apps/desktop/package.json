@@ -1,5 +1,5 @@
 {
-  "name": "@starcried/starlite-dsh-desktop",
+  "name": "@starcried/starlite-desktop-app",
   "version": "0.4.1",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@starcried/starlite-dsh-protocol": "workspace:*",
+    "@starcried/starlite-desktop-protocol": "workspace:*",
     "@tauri-apps/api": "2.11.1",
     "@tauri-apps/plugin-deep-link": "2.4.9",
     "@tauri-apps/plugin-dialog": "2.7.2"

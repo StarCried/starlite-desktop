@@ -1,4 +1,4 @@
-# StarLite for DSH
+# StarLite Desktop
 
 - This repository owns the DSH adapter, protocol and Windows desktop app. Shared
   rendering belongs to `StarCried/starlite`; `release/starlite.rev` pins it.
@@ -13,7 +13,7 @@
 - Keep both `docs/network-and-storage` translations and packaged README disclosures
   aligned with behavior. Do not persist credentials, screen captures, session/bubble
   text or private models.
-- Add a Changeset for a user-visible change; only `dsh-starlite` is public here.
+- Add a Changeset for a user-visible change; only `starlite-desktop` is public here.
   `pnpm release version` synchronizes private/native versions. Do not replace old
   versions or compatibility identifiers throughout the repository.
 - [Release workflow](docs/release.md): `pnpm release doctor|plan|version|prepare|publish|verify`.

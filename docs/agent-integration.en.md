@@ -16,7 +16,7 @@ StarLite includes a lightweight local loopback Hub that works alongside **DSH**,
 On Windows 11 x64 with Node.js 24 and WebView2 installed, run in PowerShell:
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 ```
 
@@ -25,7 +25,7 @@ For Antigravity, replace `codex` with `antigravity`. Send the printed prompt to 
 If you already installed the DSH plugin, you can run its bundled bridge directly from your DSH profile directory:
 
 ```powershell
-node node_modules/dsh-starlite/dist/bridge.js snippet codex
+node node_modules/starlite-desktop/dist/bridge.js snippet codex
 ```
 
 For local source development inside this repository:

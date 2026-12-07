@@ -4,7 +4,7 @@ import type { DesktopSettings, ModelAdjustments } from "../src/types.js";
 import type { WidgetController, VisitorToolbar, VisitorToolbarOptions } from "../src/vendor-types.js";
 import type {PetUiState} from "../src/quick-settings.js";
 import { startPet } from "../src/pet.js";
-import {CONTROL_LEASE_MS,type ControlFrame} from "@starcried/starlite-dsh-protocol";
+import {CONTROL_LEASE_MS,type ControlFrame} from "@starcried/starlite-desktop-protocol";
 
 const native = vi.hoisted(() => ({
   invoke: vi.fn(), listen: vi.fn(), getCurrent: vi.fn(), onOpenUrl: vi.fn(),
@@ -45,7 +45,7 @@ let adjustmentListener: ((event: {payload: {modelId: string; adjustments: ModelA
 let uiListener: ((event:{payload:PetUiState})=>void)|undefined;
 let deepLinkListener: ((urls:string[])=>void) | undefined;
 let cursorListener: ((event:{payload:{x:number;y:number}})=>void)|undefined;
-const INITIAL_URL = `dsh-inochi2d-pet://connect?port=41234&token=${"a".repeat(43)}&instance=12345678-1234-4234-8234-123456789abc`;
+const INITIAL_URL = `starlite://connect?port=41234&token=${"a".repeat(43)}&instance=12345678-1234-4234-8234-123456789abc`;
 
 function changeVisibility(value: DocumentVisibilityState) {
   visibility = value;
@@ -470,7 +470,7 @@ describe("desktop hidden-window startup", () => {
     const hide=native.getCurrentWindow.mock.results[0]!.value.hide;
     const previousHides=hide.mock.calls.length,previousMounts=native.mountModel.mock.calls.length;
     bridge.connect.mockImplementation(()=>{if(admission==="conflict")callbacks.onConflict();return admission;});
-    deepLinkListener!(["dsh-inochi2d-pet://connect?fixture=another-host"]);
+    deepLinkListener!(["starlite://connect?fixture=another-host"]);
     await Promise.resolve();
     expect(hide).toHaveBeenCalledTimes(previousHides);expect(native.mountModel).toHaveBeenCalledTimes(previousMounts);
     expect(bubble.hidden).toBe(false);expect(bubble.textContent).toBe("Original Host");expect(controller.status).toBe("running");
@@ -503,7 +503,7 @@ describe("desktop hidden-window startup", () => {
     const callbacks=native.connection.mock.calls[0]![0] as ConnectionCallbacks;
     callbacks.onDisconnected();await vi.advanceTimersByTimeAsync(30_000);
     bridge.connect.mockReturnValue("conflict");
-    deepLinkListener!(["dsh-inochi2d-pet://connect?fixture=another-host"]);
+    deepLinkListener!(["starlite://connect?fixture=another-host"]);
     await vi.advanceTimersByTimeAsync(29_999);
     expect(native.invoke).not.toHaveBeenCalledWith("exit_app");
     await vi.advanceTimersByTimeAsync(1);

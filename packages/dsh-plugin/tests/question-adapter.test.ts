@@ -1,5 +1,5 @@
 import {expect,it,vi} from "vitest";
-import type {PetSnapshot} from "@starcried/starlite-dsh-protocol";
+import type {PetSnapshot} from "@starcried/starlite-desktop-protocol";
 import {startDshAdapter} from "../src/adapter.js";
 import type {QuestionBridge} from "../src/questions.js";
 

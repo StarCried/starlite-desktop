@@ -11,7 +11,7 @@ Set-StrictMode -Version Latest
 if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
     $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
     $env:RUNNER_OS -ne 'Windows' -or $env:ImageOS -notin @('win25', 'win25-vs2026') -or
-    $env:GITHUB_REPOSITORY -ne 'StarCried/starlite-dsh') {
+    $env:GITHUB_REPOSITORY -ne 'StarCried/starlite-desktop') {
     throw 'Installer acceptance only runs in the clean windows-2025 GitHub-hosted StarLite CI job.'
 }
 
@@ -91,13 +91,13 @@ if ($BuildRoot) {
     }
 }
 $config = Get-Content -LiteralPath (Join-Path $workspace 'apps/desktop/src-tauri/tauri.conf.json') -Raw | ConvertFrom-Json
-if ($config.productName -ne 'StarLite for DSH' -or $config.identifier -ne 'com.starcried.dsh-inochi2d-pet' -or
+if ($config.productName -ne 'StarLite Desktop' -or $config.identifier -ne 'com.starcried.starlite-desktop' -or
     $config.bundle.windows.nsis.installMode -ne 'currentUser') {
     throw 'Unexpected installer identity or installation mode.'
 }
 $productName = $config.productName
 $bundleId = $config.identifier
-$binaryName = 'dsh-inochi2d-pet.exe'
+$binaryName = 'starlite-desktop.exe'
 $bundleDirectory = Join-Path $workspace 'apps/desktop/src-tauri/target/release/bundle/nsis'
 $installerName = "${productName}_$($config.version)_x64-setup.exe"
 $installer = Join-Path $bundleDirectory $installerName
@@ -131,13 +131,13 @@ if ([version](($config.version -split '[-+]')[0]) -le [version]'0.0.0') {
 }
 $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$productName"
 $manufacturerKey = "HKCU:\Software\StarCried\$productName"
-$protocolKey = 'HKCU:\Software\Classes\dsh-inochi2d-pet'
+$protocolKey = 'HKCU:\Software\Classes\starlite'
 $dataDirectories = @((Join-Path $env:APPDATA $bundleId), (Join-Path $env:LOCALAPPDATA $bundleId))
 
 # Refuse all pre-existing identities and data before creating anything. Even a
 # previous development protocol registration makes this machine unsuitable.
 foreach ($hive in @('HKCU:', 'HKLM:')) {
-    foreach ($name in @('StarLite for DSH', 'DSH Companion', 'DSH Inochi2D Pet')) {
+    foreach ($name in @('StarLite Desktop', 'StarLite for DSH')) {
         foreach ($prefix in @('Software', 'Software\WOW6432Node')) {
             foreach ($key in @("$hive\$prefix\Microsoft\Windows\CurrentVersion\Uninstall\$name",
                     "$hive\$prefix\StarCried\$name")) {
@@ -145,14 +145,14 @@ foreach ($hive in @('HKCU:', 'HKLM:')) {
             }
         }
     }
-    if (Test-Path -LiteralPath "$hive\Software\Classes\dsh-inochi2d-pet") {
+    if (Test-Path -LiteralPath "$hive\Software\Classes\starlite") {
         throw 'An existing companion URL registration prevents isolated acceptance.'
     }
 }
 foreach ($directory in $dataDirectories) {
     if (Test-Path -LiteralPath $directory) { throw 'Existing companion user data prevents isolated acceptance.' }
 }
-if (Get-Process -Name 'dsh-inochi2d-pet' -ErrorAction SilentlyContinue) {
+if (Get-Process -Name 'starlite-desktop' -ErrorAction SilentlyContinue) {
     throw 'An existing companion process prevents isolated acceptance.'
 }
 

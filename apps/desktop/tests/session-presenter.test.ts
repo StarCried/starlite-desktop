@@ -1,5 +1,5 @@
 import {afterEach,expect,it,vi} from "vitest";
-import {CONTROL_LEASE_MS,type ControlFrame} from "@starcried/starlite-dsh-protocol";
+import {CONTROL_LEASE_MS,type ControlFrame} from "@starcried/starlite-desktop-protocol";
 import {SessionPresenter,type SessionPresentation} from "../src/session-presenter.js";
 import type {AnimationPlaybackResult} from "../src/vendor-types.js";
 

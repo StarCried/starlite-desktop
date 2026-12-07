@@ -1,23 +1,23 @@
-# StarLite for DSH
+# StarLite Desktop
 
 [简体中文](README.md) · English
 
 Bring your own VRM desktop companion to **DeepSeek Harness (DSH)**, **Codex**, and **Antigravity** (local and Remote SSH). StarLite quietly mirrors multi-agent progress through motions and bubbles, provides an overhead Agent switcher with hover previews and precise window focusing, and lets you answer ordinary DSH session questions directly from your desktop.
 
-**[Try a model in your browser](https://starcried.github.io/)** before installing. The blog demo uses Weiguang; live task updates, multi-agent window switching, and question bubbles require installing `dsh-starlite` below.
+**[Try a model in your browser](https://starcried.github.io/)** before installing. The blog demo uses Weiguang; live task updates, multi-agent window switching, and question bubbles require installing `starlite-desktop` below.
 
-[Latest release](https://github.com/StarCried/starlite-dsh/releases/latest). Requires **Windows 11 x64 and WebView2**. Supports **DSH** (official Windows desktop app, native Windows CLI/Web, and WSL2), **Codex** (MCP + Hooks), and **Antigravity** (MCP + Hooks + public-key Remote SSH)—individually or running side by side. [Changelog](packages/dsh-plugin/CHANGELOG.md) · [Local Agent & SSH setup](docs/agent-integration.en.md)
+[Latest release](https://github.com/StarCried/starlite-desktop/releases/latest). Requires **Windows 11 x64 and WebView2**. Supports **DSH** (official Windows desktop app, native Windows CLI/Web, and WSL2), **Codex** (MCP + Hooks), and **Antigravity** (MCP + Hooks + public-key Remote SSH)—individually or running side by side. [Changelog](packages/dsh-plugin/CHANGELOG.md) · [Local Agent & SSH setup](docs/agent-integration.en.md)
 
 ## Install and try Weiguang
 
 ### DSH (Official Windows Desktop / CLI/Web / WSL2)
 
-**Official Windows desktop app:** open **Plugins → Add plugin**, enter `dsh-starlite`, install, and enable it. If DSH requests a restart, fully exit from its tray before reopening.
+**Official Windows desktop app:** open **Plugins → Add plugin**, enter `starlite-desktop`, install, and enable it. If DSH requests a restart, fully exit from its tray before reopening.
 
 **CLI/Web, on Windows or WSL2:** install into the profile you actually use, then start DSH:
 
 ```sh
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
@@ -25,10 +25,10 @@ Replace `web` with your profile. This is the only plugin you need. It prepares t
 
 ### Codex / Antigravity (standalone or alongside DSH)
 
-You can also use StarLite without DSH. Install `dsh-starlite` globally on Windows and generate the setup snippet for your Agent (an existing DSH installation can reuse its bundled `dist/bridge.js`):
+You can also use StarLite without DSH. Install `starlite-desktop` globally on Windows and generate the setup snippet for your Agent (an existing DSH installation can reuse its bundled `dist/bridge.js`):
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 # Or Antigravity (local):
 starlite-bridge snippet antigravity
@@ -47,10 +47,10 @@ Using Weiguang means accepting its [separate license](docs/weiguang-license.en.m
 Give **DSH**, **Codex**, or **Antigravity** (with local computer access) this prompt:
 
 ```text
-Read the matching guide below and install the published npm package dsh-starlite for the Agent I am using:
-- For DeepSeek Harness (DSH): https://github.com/StarCried/starlite-dsh/blob/main/docs/user-guide.en.md
+Read the matching guide below and install the published npm package starlite-desktop for the Agent I am using:
+- For DeepSeek Harness (DSH): https://github.com/StarCried/starlite-desktop/blob/main/docs/user-guide.en.md
   Identify my Windows Desktop, native CLI/Web, or WSL2 installation and actual profile first; do not upgrade DSH or start a second Host.
-- For Codex or Antigravity (including Remote SSH): https://github.com/StarCried/starlite-dsh/blob/main/docs/agent-integration.en.md
+- For Codex or Antigravity (including Remote SSH): https://github.com/StarCried/starlite-desktop/blob/main/docs/agent-integration.en.md
   Use starlite-bridge snippet / ssh-install to generate and merge the MCP and Hooks configuration.
 Preserve my models and preferences, verify locally without a paid model API call, then explain how to start it and open settings.
 ```

@@ -16,7 +16,7 @@ StarLite 桌宠内置了轻量本机 Loopback Hub，可与 **DSH**、**Codex**�
 在 Windows 11 x64 上安装 Node.js 24 和 WebView2，然后在 PowerShell 运行：
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 ```
 
@@ -25,7 +25,7 @@ Antigravity 用户将末尾的 `codex` 换成 `antigravity`。将输出中的 Pr
 如果已经安装 DSH 插件，也可以直接在 DSH profile 目录运行：
 
 ```powershell
-node node_modules/dsh-starlite/dist/bridge.js snippet codex
+node node_modules/starlite-desktop/dist/bridge.js snippet codex
 ```
 
 将 `codex` 改为 `antigravity` 可生成对应配置。输出包含本机路径。源码开发时可以从仓库运行：
@@ -46,7 +46,7 @@ node packages/agent-bridge/dist/cli.js snippet antigravity
 ```toml
 [mcp_servers.starlite]
 command = "node"
-args = ["E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js", "mcp", "--agent", "codex"]
+args = ["E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js", "mcp", "--agent", "codex"]
 ```
 
 - 启动 Codex 时，`starlite-bridge` 会自动按需唤起 StarLite 桌宠；关闭 Codex 后，MCP 子进程退出并通知桌宠自动释放。
@@ -70,7 +70,7 @@ Antigravity 同时支持 **MCP（主动控制）** 与 **只读生命周期 Hook
        "starlite": {
          "command": "node",
          "args": [
-           "E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js",
+           "E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js",
            "mcp",
            "--agent",
            "antigravity"
@@ -83,11 +83,11 @@ Antigravity 同时支持 **MCP（主动控制）** 与 **只读生命周期 Hook
    ```json
    {
      "starlite": {
-       "SessionStart": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
-       "PreInvocation": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
-       "PostToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }] }],
-       "PostInvocation": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
-       "Stop": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-dsh\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }]
+       "SessionStart": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
+       "PreInvocation": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
+       "PostToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }] }],
+       "PostInvocation": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }],
+       "Stop": [{ "type": "command", "command": "node \"E:\\StarCried\\starlite-desktop\\packages\\agent-bridge\\dist\\cli.js\" hook --agent antigravity", "timeout": 5 }]
      }
    }
    ```
@@ -101,7 +101,7 @@ Antigravity 同时支持 **MCP（主动控制）** 与 **只读生命周期 Hook
    ```powershell
    starlite-bridge ssh-install <host>
    ```
-   （源码开发时运行 `node packages/agent-bridge/dist/cli.js ssh-install <host>`；也可以在远端 SSH 窗口安装 `dsh-starlite` 后运行 `starlite-bridge snippet antigravity --remote`。）
+   （源码开发时运行 `node packages/agent-bridge/dist/cli.js ssh-install <host>`；也可以在远端 SSH 窗口安装 `starlite-desktop` 后运行 `starlite-bridge snippet antigravity --remote`。）
 2. **全自动按需连接**：之后只要打开该主机的 Antigravity SSH 窗口，本机 StarLite 会自动通过 OpenSSH stdio 建立远端私有 Unix Socket 中继（不开 TCP 端口，不外泄本机 Token）；所有对应 SSH 窗口关闭后自动断开清理。
 3. **本机与多台 SSH 窗口并行**：
    - 头顶栏仍保持单个 Antigravity 图标聚合所有本机与 SSH 会话，支持工作动效与后台完成红点共存、悬停预览气泡；

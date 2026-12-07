@@ -124,7 +124,7 @@ describe("agent-bridge MCP stdio and lazy launch", () => {
       }
     });
 
-    const runPromise = runMcpStdio(client, { agent: "codex", sessionTitle: "starlite-dsh" }, input, output);
+    const runPromise = runMcpStdio(client, { agent: "codex", sessionTitle: "starlite-desktop" }, input, output);
 
     const send = (msg: Record<string, unknown>) => input.write(`${JSON.stringify(msg)}\n`);
     send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });

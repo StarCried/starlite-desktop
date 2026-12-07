@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { CONTROL_LEASE_MS, type ControlDesktopReport, type ControlFrame } from "@starcried/starlite-dsh-protocol";
+import { CONTROL_LEASE_MS, type ControlDesktopReport, type ControlFrame } from "@starcried/starlite-desktop-protocol";
 import { SessionControl } from "../src/session-control.js";
 
 const controls: SessionControl[] = [];

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {CONTROL_LEASE_MS,type ControlFrame,type PetSnapshot,type PetStateSource} from "@starcried/starlite-dsh-protocol";
+import {CONTROL_LEASE_MS,type ControlFrame,type PetSnapshot,type PetStateSource} from "@starcried/starlite-desktop-protocol";
 import { startDshAdapter, type CordisContextLike } from "../src/adapter.js";
 import type { BillingSource } from "../src/billing.js";
 import type { SessionControl } from "../src/session-control.js";

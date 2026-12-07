@@ -1,5 +1,5 @@
 import { t, format } from "./i18n.js";
-import type { BillingCurrency, BillingSnapshot } from "@starcried/starlite-dsh-protocol";
+import type { BillingCurrency, BillingSnapshot } from "@starcried/starlite-desktop-protocol";
 
 export type BillingBubbleView = {status: "loading" | "error"} | {status: "ready"; snapshot: BillingSnapshot};
 

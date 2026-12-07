@@ -41,19 +41,19 @@ describe("parsePetConnectionUrl", () => {
 
   it("accepts only the fixed connect descriptor", () => {
     expect(parsePetConnectionUrl(
-      `dsh-inochi2d-pet://connect?port=4192&token=${token}&instance=${instance}`,
+      `starlite://connect?port=4192&token=${token}&instance=${instance}`,
     )).toEqual({ port: 4192, token, instanceId: instance });
   });
 
   it.each([
     "https://connect/?port=4192",
-    `dsh-inochi2d-pet://other?port=4192&token=${token}&instance=${instance}`,
-    `dsh-inochi2d-pet://connect:1234?port=4192&token=${token}&instance=${instance}`,
-    `dsh-inochi2d-pet://connect?port=4192&token=${token}&instance=${instance}#`,
-    `dsh-inochi2d-pet://connect?port=4192&token=${token}&instance=${instance}#fragment`,
-    `dsh-inochi2d-pet://connect?port=0&token=${token}&instance=${instance}`,
-    `dsh-inochi2d-pet://connect?port=4192&token=short&instance=${instance}`,
-    `dsh-inochi2d-pet://connect?port=4192&token=${token}&instance=${instance}&extra=x`,
+    `starlite://other?port=4192&token=${token}&instance=${instance}`,
+    `starlite://connect:1234?port=4192&token=${token}&instance=${instance}`,
+    `starlite://connect?port=4192&token=${token}&instance=${instance}#`,
+    `starlite://connect?port=4192&token=${token}&instance=${instance}#fragment`,
+    `starlite://connect?port=0&token=${token}&instance=${instance}`,
+    `starlite://connect?port=4192&token=short&instance=${instance}`,
+    `starlite://connect?port=4192&token=${token}&instance=${instance}&extra=x`,
   ])("rejects %s", (value) => {
     expect(() => parsePetConnectionUrl(value)).toThrow();
   });

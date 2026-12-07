@@ -15,10 +15,10 @@ const SOURCE_ID = "12345678-1234-4234-8234-123456789abc";
 const TOKEN = "a".repeat(43);
 
 describe("hub protocol", () => {
-  it("accepts starlite:// alongside legacy dsh-inochi2d-pet:// connection URLs", () => {
-    const modern = `starlite://connect?port=41234&token=${TOKEN}&instance=${SOURCE_ID}`;
-    const legacy = `dsh-inochi2d-pet://connect?port=41234&token=${TOKEN}&instance=${SOURCE_ID}`;
-    expect(parsePetConnectionUrl(modern)).toEqual(parsePetConnectionUrl(legacy));
+  it("accepts only starlite:// connection URLs", () => {
+    const valid = `starlite://connect?port=41234&token=${TOKEN}&instance=${SOURCE_ID}`;
+    expect(parsePetConnectionUrl(valid)).toEqual({ port: 41234, token: TOKEN, instanceId: SOURCE_ID });
+    expect(() => parsePetConnectionUrl(`dsh-inochi2d-pet://connect?port=41234&token=${TOKEN}&instance=${SOURCE_ID}`)).toThrow();
     expect(() => parsePetConnectionUrl(`https://connect?port=41234&token=${TOKEN}&instance=${SOURCE_ID}`)).toThrow();
   });
 
@@ -92,7 +92,7 @@ describe("hub protocol", () => {
       activity: "editing",
       toolName: "edit_file",
       bubble: { kind: "tool", text: "正在使用 edit_file…" },
-      sessionTitle: "starlite-dsh",
+      sessionTitle: "starlite-desktop",
       pid: 2002,
       ttlMs: 120_000,
     });

@@ -1,8 +1,8 @@
 import {expect,it,vi} from "vitest";
 import {StatusConnection,consumeSseFrames} from "../src/connection.js";
-import {CONTROL_LEASE_MS,type ControlDesktopReport} from "@starcried/starlite-dsh-protocol";
+import {CONTROL_LEASE_MS,type ControlDesktopReport} from "@starcried/starlite-desktop-protocol";
 const leaseId="123e4567-e89b-42d3-a456-426614174000",commandId="123e4567-e89b-42d3-a456-426614174001";
-const url=`dsh-inochi2d-pet://connect?port=45678&token=${"a".repeat(43)}&instance=${leaseId}`;
+const url=`starlite://connect?port=45678&token=${"a".repeat(43)}&instance=${leaseId}`;
 it("dispatches strict control frames separately from snapshots and sends authenticated capability/ack/release requests",async()=>{
   let stream!:ReadableStreamDefaultController<Uint8Array>;
   const request=vi.fn<typeof fetch>(async input=>String(input).endsWith("/events")?new Response(new ReadableStream({start(controller){stream=controller;}}),{headers:{"Content-Type":"text/event-stream"}}):new Response(null,{status:204}));

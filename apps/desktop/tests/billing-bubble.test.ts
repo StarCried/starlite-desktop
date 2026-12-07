@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { BillingSnapshot } from "@starcried/starlite-dsh-protocol";
+import type { BillingSnapshot } from "@starcried/starlite-desktop-protocol";
 import { BillingBubble, renderBillingBubble, type BillingBubbleView } from "../src/billing-bubble.js";
 import { renderPlainBubble } from "../src/work-bubble.js";
 import { setUiLocale } from "../src/i18n.js";

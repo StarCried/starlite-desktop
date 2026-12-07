@@ -4,7 +4,7 @@ import { StateAnimator } from "../src/state-animator.js";
 import type { PetState, WidgetController } from "../src/vendor-types.js";
 
 const CONNECTION_URL =
-  "dsh-inochi2d-pet://connect?port=45678" +
+  "starlite://connect?port=45678" +
   "&token=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
   "&instance=123e4567-e89b-42d3-a456-426614174000";
 
@@ -200,7 +200,7 @@ describe("single Host ownership",()=>{
     await vi.waitFor(()=>expect(test.callbacks.onConnected).toHaveBeenCalledOnce());
     const first=other.replace("45678","45679"),later=other.replace("45678","45680");
     try {
-      expect(()=>test.connection.connect("dsh-inochi2d-pet://connect?invalid=1")).toThrow();
+      expect(()=>test.connection.connect("starlite://connect?invalid=1")).toThrow();
       test.connection.connect(first); test.connection.connect(later);
       expect(test.connection.connect(CONNECTION_URL)).toBe("unchanged");
       expect(test.connection.connectPending()).toBe(false);

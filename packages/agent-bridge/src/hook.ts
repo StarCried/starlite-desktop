@@ -6,7 +6,7 @@ import {
   sanitizeBubbleText,
   type HubPetState,
   type PetActivity,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import type { StarLiteHubClient } from "./hub-client.js";
 
 export interface HookCliFlags {

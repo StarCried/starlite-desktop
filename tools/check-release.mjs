@@ -32,12 +32,12 @@ for (const name of RUNTIMES) {
 
 failures.push(...await checkProgramAssets(root));
 
-await requiredFile(`packages/dsh-plugin/.pack/dsh-starlite-${version}.tgz`, 1);
+await requiredFile(`packages/dsh-plugin/.pack/starlite-desktop-${version}.tgz`, 1);
 try {
   const manifest = assertDesktopManifest(JSON.parse(await ordinaryBuildFile(root, "packages/dsh-plugin/assets/windows-x64/manifest.json", MAX_MANIFEST_BYTES)), { expectedVersion: version, allowLocalTest: localTest });
-  const embedded = await ordinaryBuildFile(root, "packages/dsh-plugin/assets/windows-x64/dsh-inochi2d-pet.exe");
+  const embedded = await ordinaryBuildFile(root, "packages/dsh-plugin/assets/windows-x64/starlite-desktop.exe");
   assertDesktopExecutable(embedded, manifest.executable);
-  const built = await ordinaryBuildFile(root, "apps/desktop/src-tauri/target/release/dsh-inochi2d-pet.exe");
+  const built = await ordinaryBuildFile(root, "apps/desktop/src-tauri/target/release/starlite-desktop.exe");
   if (!embedded.equals(built)) throw Error("embedded Windows program differs from this release build");
   await checkPluginPackage(root, { allowLocalTest: localTest });
 } catch (error) {
@@ -60,8 +60,8 @@ try {
   const status = execFileSync("git", ["status", "--porcelain"], commandOptions);
   if (status.trim()) failures.push("the release worktree is not clean");
   const remote = execFileSync("git", ["remote", "get-url", "origin"], commandOptions).trim();
-  if (!/github\.com[/:]StarCried\/starlite-dsh(?:\.git)?$/iu.test(remote)) {
-    failures.push("origin is not the public StarCried/starlite-dsh repository");
+  if (!/github\.com[/:]StarCried\/starlite-desktop(?:\.git)?$/iu.test(remote)) {
+    failures.push("origin is not the public StarCried/starlite-desktop repository");
   }
 } catch {
   failures.push("the public origin remote is not configured");

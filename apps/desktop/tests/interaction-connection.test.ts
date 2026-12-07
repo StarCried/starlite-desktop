@@ -1,7 +1,7 @@
 import {it,expect,vi} from "vitest";
 import {StatusConnection} from "../src/connection.js";
 const ref="123e4567-e89b-42d3-a456-426614174000",id="123e4567-e89b-42d3-a456-426614174001";
-const url=`dsh-inochi2d-pet://connect?port=45678&token=${"a".repeat(43)}&instance=${ref}`;
+const url=`starlite://connect?port=45678&token=${"a".repeat(43)}&instance=${ref}`;
 it("uses bounded authenticated questions and only an opaque navigation action",async()=>{
   const request=vi.fn<typeof fetch>(async input=>{
     if(String(input).endsWith("/events"))return new Response(new ReadableStream(),{headers:{"Content-Type":"text/event-stream"}});

@@ -78,7 +78,7 @@ export async function prepareWindowsExecutable(host: WindowsCompanionHost, optio
   const paths = host === "windows" ? win32 : posix;
   options.signal?.throwIfAborted();
   let executable = "";
-  const override = process.env.DSH_INOCHI2D_PET_EXE;
+  const override = process.env.STARLITE_DESKTOP_EXE;
   if (override !== undefined) {
     const local = validateExecutableOverride(override);
     executable = host === "windows" ? local : (await execFileText("wslpath", ["-u", local], options.signal)).trim();
@@ -92,7 +92,7 @@ export async function prepareWindowsExecutable(host: WindowsCompanionHost, optio
     const localCache = host === "windows" ? windowsCache : (await execFileText("wslpath", ["-u", windowsCache], options.signal)).trim();
     const roaming = host === "windows" ? windowsDirectories[1]! : (await execFileText("wslpath", ["-u", windowsDirectories[1]!], options.signal)).trim();
     if (host === "wsl" && (!validPosixDirectory(localCache) || !validPosixDirectory(roaming))) throw new Error("invalid Windows application directories");
-    const defaultModelIds = await defaultModelsToAcquire(paths.join(roaming, "com.starcried.dsh-inochi2d-pet", "settings.json"));
+    const defaultModelIds = await defaultModelsToAcquire(paths.join(roaming, "com.starcried.starlite-desktop", "settings.json"));
     const metadata: unknown = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
     if (typeof metadata !== "object" || metadata === null || !("version" in metadata) || typeof metadata.version !== "string") {
       throw new Error("invalid StarLite plugin package version");
@@ -110,8 +110,8 @@ export async function prepareWindowsExecutable(host: WindowsCompanionHost, optio
     }
   }
   if ((host === "windows" && validateExecutableOverride(executable) !== executable)
-    || (host === "wsl" && (!validPosixDirectory(executable) || posix.basename(executable).toLowerCase() !== "dsh-inochi2d-pet.exe"))) {
-    throw new Error("StarLite for DSH executable is invalid");
+    || (host === "wsl" && (!validPosixDirectory(executable) || posix.basename(executable).toLowerCase() !== "starlite-desktop.exe"))) {
+    throw new Error("StarLite Desktop executable is invalid");
   }
   options.signal?.throwIfAborted();
 
@@ -198,8 +198,8 @@ export function validateExecutableOverride(override: string): string {
   if (!win32.isAbsolute(override)
     || !/^[a-z]:[\\/]/iu.test(override)
     || /[\p{Cc}"<>|]/u.test(override) || override.split(/[\\/]/u).some(part => part === "." || part === "..")
-    || win32.basename(override).toLowerCase() !== "dsh-inochi2d-pet.exe") {
-    throw new Error("DSH_INOCHI2D_PET_EXE must name a local Windows companion executable");
+    || win32.basename(override).toLowerCase() !== "starlite-desktop.exe") {
+    throw new Error("STARLITE_DESKTOP_EXE must name a local Windows companion executable");
   }
   return override;
 }
@@ -215,7 +215,7 @@ export function buildConnectionUrl(connection: PetConnection): string {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(instanceId)) {
     throw new Error("invalid DSH pet instance id");
   }
-  const url = new URL("dsh-inochi2d-pet://connect");
+  const url = new URL("starlite://connect");
   url.searchParams.set("port", String(connection.port));
   url.searchParams.set("token", connection.token);
   url.searchParams.set("instance", instanceId);

@@ -1,4 +1,4 @@
-export const name = "dsh-starlite";
+export const name = "starlite-desktop";
 
 import { DshStartupError } from "./startup-error.js";
 
@@ -24,7 +24,7 @@ export async function apply(context: PluginContext): Promise<() => Promise<void>
   } catch (error) {
     context.logger?.warn?.(
       error instanceof DshStartupError ? error.message
-        : "StarLite for DSH could not start its local status bridge. Restart DSH and check the StarLite installation; DSH will continue without the companion.",
+        : "StarLite Desktop could not start its local status bridge. Restart DSH and check the StarLite installation; DSH will continue without the companion.",
     );
     return async () => undefined;
   }

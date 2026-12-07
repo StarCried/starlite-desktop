@@ -24,7 +24,7 @@ export function smokeEnvironment(source, directory, platform=process.platform) {
   return {...result,HOME:join(directory,"user"),USERPROFILE:join(directory,"user"),TEMP:join(directory,"tmp"),TMP:join(directory,"tmp"),
     APPDATA:join(directory,"user","Roaming"),LOCALAPPDATA:join(directory,"user","Local"),
     DSH_HOME:join(directory,"harness"),DSH_TELEMETRY_DISABLED:"1",
-    DSH_INOCHI2D_PET_EXE:platform==="win32"?join(directory,"unavailable","dsh-inochi2d-pet.exe"):"C:\\StarLite-ci-unavailable\\dsh-inochi2d-pet.exe",
+    STARLITE_DESKTOP_EXE:platform==="win32"?join(directory,"unavailable","starlite-desktop.exe"):"C:\\StarLite-ci-unavailable\\starlite-desktop.exe",
     npm_config_userconfig:join(directory,"empty-npmrc"),npm_config_cache:join(directory,"npm-cache"),
   };
 }
@@ -117,7 +117,7 @@ export async function smokeDshPlugin(runtimeDirectory,archive) {
   ensure(typeof metadata.bin?.dsh==="string","official-cli-entry-unavailable");
   const cli=await inputPath(resolve(runtime,metadata.bin.dsh),"official-cli-entry");
   ensure(cli.startsWith(`${runtime}${sep}`),"official-cli-entry-outside-package");
-  const temporary=await mkdtemp(join(tmpdir(),"starlite-dsh-smoke-"));
+  const temporary=await mkdtemp(join(tmpdir(),"starlite-desktop-smoke-"));
   try {
     const env=smokeEnvironment(process.env,temporary);
     await Promise.all([mkdir(env.HOME,{recursive:true}),mkdir(env.APPDATA,{recursive:true}),mkdir(env.LOCALAPPDATA,{recursive:true}),mkdir(env.TEMP,{recursive:true})]);
@@ -125,12 +125,12 @@ export async function smokeDshPlugin(runtimeDirectory,archive) {
     await runQuiet(process.execPath,[cli,"plugin","--profile",PROFILE,"add",packageFile],{cwd:temporary,env},"install-packed-plugin");
     const profile=join(env.DSH_HOME,"profiles",PROFILE);
     const installed=JSON.parse(await readFile(join(profile,"package.json"),"utf8"));
-    ensure(typeof installed.dependencies?.["dsh-starlite"]==="string","packed-plugin-dependency-missing");
+    ensure(typeof installed.dependencies?.["starlite-desktop"]==="string","packed-plugin-dependency-missing");
     const result=await runQuiet(process.execPath,[self,"--worker",runtime,profile],{cwd:temporary,env},"boot-lifecycle",true);
     return {dshVersion:metadata.version,...result};
   } finally {
     const actual=await realpath(temporary);
-    ensure(dirname(actual)===await realpath(tmpdir())&&basename(actual).startsWith("starlite-dsh-smoke-"),"unsafe-smoke-cleanup");
+    ensure(dirname(actual)===await realpath(tmpdir())&&basename(actual).startsWith("starlite-desktop-smoke-"),"unsafe-smoke-cleanup");
     await rm(actual,{recursive:true,force:true,maxRetries:3,retryDelay:100});
   }
 }
@@ -167,7 +167,7 @@ async function worker(runtime,profile) {
   const host=smokeHost();
   const servers=()=>process.getActiveResourcesInfo().filter(type=>type.toLowerCase()==="tcpserverwrap").length;
   const before=servers();
-  ensure(prepareProfile(PROFILE).layers.some(layer=>layer.packageName==="dsh-starlite"),"packed-plugin-bundle-not-composed");
+  ensure(prepareProfile(PROFILE).layers.some(layer=>layer.packageName==="starlite-desktop"),"packed-plugin-bundle-not-composed");
   const running=await runProfile({environment,profile:PROFILE,patchFiles:[],args:["--host","127.0.0.1","--port","0","--no-open"]});
   try {
     const web=running.ctx.get("webServer"),connection=running.ctx.get("connection");
@@ -192,16 +192,16 @@ async function worker(runtime,profile) {
     await until(()=>servers()>=before+(host==="unsupported"?1:2),"expected-http-servers-unavailable");
     const active=servers();
     const pluginRequire=createRequire(join(profile,"package.json"));
-    const {apply}=await import(pathToFileURL(pluginRequire.resolve("dsh-starlite")));
+    const {apply}=await import(pathToFileURL(pluginRequire.resolve("starlite-desktop")));
     // A real Cordis logger can export independently of terminal logging. Its
     // default buffer threshold excludes WARN, so explicitly admit that level.
     const diagnostics={bridgeReady:false,disabled:false,launchFailed:false};
     const releaseLogger=running.ctx.logger.exporter({levels:{default:3},export(message){
       for(const argument of message.args){
         if(typeof argument!=="string")continue;
-        diagnostics.bridgeReady ||= argument.includes("StarLite for DSH status bridge is ready.");
-        diagnostics.disabled ||= argument.includes("StarLite for DSH requires Windows 11 x64");
-        diagnostics.launchFailed ||= argument.includes("StarLite for DSH could not start the Windows companion");
+        diagnostics.bridgeReady ||= argument.includes("StarLite Desktop status bridge is ready.");
+        diagnostics.disabled ||= argument.includes("StarLite Desktop requires Windows 11 x64");
+        diagnostics.launchFailed ||= argument.includes("StarLite Desktop could not start the Windows companion");
       }
     }});
     const releaseProbe=await apply({get:name=>running.ctx.get(name),on:(...args)=>running.ctx.on(...args),logger:running.ctx.logger});
@@ -234,7 +234,7 @@ if(process.argv[1]&&resolve(process.argv[1])===self) {
     const runtime=mode??process.env.DSH_PACKAGE_ROOT;
     ensure(runtime,"usage: node tools/smoke-dsh-plugin.mjs <official-dsh-package-directory> [packed-plugin.tgz]");
     const metadata=JSON.parse(await readFile(join(root,"packages/dsh-plugin/package.json"),"utf8"));
-    const archive=args[0]??join(root,"packages/dsh-plugin/.pack",`dsh-starlite-${metadata.version}.tgz`);
+    const archive=args[0]??join(root,"packages/dsh-plugin/.pack",`starlite-desktop-${metadata.version}.tgz`);
     // No account data, log output, paths or authentication URLs enter the report.
     console.log(JSON.stringify(await smokeDshPlugin(resolve(runtime),resolve(archive))));
   }

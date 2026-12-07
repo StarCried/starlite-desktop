@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, resolve, win32 } from "node:path";
 
-export const REPOSITORY = "StarCried/starlite-dsh";
-export const PACKAGE = "dsh-starlite";
+export const REPOSITORY = "StarCried/starlite-desktop";
+export const PACKAGE = "starlite-desktop";
 export const VERSION_FILES = ["package.json", "apps/desktop/package.json", "packages/protocol/package.json", "packages/agent-bridge/package.json", "tools/mock-source/package.json", "apps/desktop/src-tauri/tauri.conf.json"];
 export const CURRENT_DOCS = ["README.md", "README.en.md", "packages/dsh-plugin/README.md", "packages/dsh-plugin/README.en.md", "docs/user-guide.md", "docs/user-guide.en.md"];
 export const digest = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -48,7 +48,7 @@ export async function syncVersions(root, { write = false } = {}) {
   }
   for (const [file, pattern] of [
     ["apps/desktop/src-tauri/Cargo.toml", /(^version\s*=\s*")[^"]+("\s*$)/mu],
-    ["apps/desktop/src-tauri/Cargo.lock", /(\[\[package\]\]\r?\nname = "dsh-inochi2d-pet"\r?\nversion = ")[^"]+(")/u],
+    ["apps/desktop/src-tauri/Cargo.lock", /(\[\[package\]\]\r?\nname = "starlite-desktop"\r?\nversion = ")[^"]+(")/u],
   ]) {
     const text = await readFile(resolve(root, file), "utf8");
     if (!pattern.test(text)) throw Error(`Missing owned version: ${file}`);
@@ -65,7 +65,7 @@ export async function syncVersions(root, { write = false } = {}) {
 export async function checkCurrentDocs(root, version) {
   for (const file of CURRENT_DOCS) {
     const text = await readFile(resolve(root, file), "utf8");
-    for (const match of text.matchAll(/(?:正式版\s*`|Release\s*`|This guide covers\s*`|dsh-starlite@)(\d+\.\d+\.\d+(?:-[\da-z.-]+)?)/giu)) {
+    for (const match of text.matchAll(/(?:正式版\s*`|Release\s*`|This guide covers\s*`|(?:starlite-desktop|dsh-starlite)@)(\d+\.\d+\.\d+(?:-[\da-z.-]+)?)/giu)) {
       if (match[1] !== version) throw Error(`${file} recommends stale version ${match[1]} (current ${version})`);
     }
   }
@@ -86,7 +86,7 @@ export async function verifyFiles(manifest, directory) {
   if (manifest.tag !== `v${manifest.version}` || !["latest", "alpha"].includes(manifest.channel)) throw Error("Invalid release identity");
   if (!/^[a-f0-9]{40}$/u.test(manifest.runtimeRevision)) throw Error("Invalid runtime pin");
   if (!Array.isArray(manifest.files) || manifest.files.length !== 7 || new Set(manifest.files.map(item => item.file)).size !== 7) throw Error("Expected seven unique release files");
-  const names = [`dsh-starlite-${manifest.version}.tgz`, `StarLite-for-DSH_${manifest.version}_x64-setup.exe`, `StarLite-for-DSH_${manifest.version}_x64-portable.zip`, "SOURCE_REVISION", "sbom.cdx.json", "THIRD_PARTY_LICENSES.txt", "SHA256SUMS"];
+  const names = [`starlite-desktop-${manifest.version}.tgz`, `StarLite-Desktop_${manifest.version}_x64-setup.exe`, `StarLite-Desktop_${manifest.version}_x64-portable.zip`, "SOURCE_REVISION", "sbom.cdx.json", "THIRD_PARTY_LICENSES.txt", "SHA256SUMS"];
   if (manifest.files.some(item => !names.includes(item.file))) throw Error("Unexpected release filename");
   for (const item of manifest.files) {
     if (basename(item.file) !== item.file || item.file.includes("\\")) throw Error("Release files must use flat names");

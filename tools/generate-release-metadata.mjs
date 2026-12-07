@@ -58,7 +58,7 @@ const sbom = {
     timestamp: new Date().toISOString(),
     component: {
       type: "application",
-      name: "StarLite for DSH",
+      name: "StarLite Desktop",
       version: workspacePackage.version,
       licenses: [{ license: { id: "BSD-2-Clause" } }],
     },
@@ -97,7 +97,7 @@ function collectComponents(nodeGroups, cargoPackages) {
     }
   }
   for (const package_ of cargoPackages) {
-    if (package_.name === "dsh-inochi2d-pet") continue;
+    if (package_.name === "starlite-desktop") continue;
     const key = `cargo:${package_.name}@${package_.version}`;
     result.set(key, {
       type: "library",
@@ -121,7 +121,7 @@ async function collectLicenseTexts(nodeGroups, cargoPackages) {
     }
   }
   for (const package_ of cargoPackages) {
-    if (package_.name === "dsh-inochi2d-pet") continue;
+    if (package_.name === "starlite-desktop") continue;
     packages.push({ label: `${package_.name}@${package_.version}`, path: dirname(package_.manifest_path) });
   }
   const seen = new Set();

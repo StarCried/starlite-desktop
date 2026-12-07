@@ -1,6 +1,6 @@
 # Contributing
 
-感谢你改进 StarLite for DSH。项目面向 Windows 11 x64 + WebView2，支持同机的官方 Windows DSH 桌面版、Windows 原生 CLI/Web 和 WSL2 CLI/Web；WSL2 不是前两种形态的前置条件。CI 检查已发布 DSH latest 契约，具体版本和验收边界见 [兼容性记录](docs/dsh-compatibility.md)，不保证未来版本自动兼容。请先在 issue 中讨论超出该范围的平台、通用连接器或大型架构变更。
+感谢你改进 StarLite Desktop。项目面向 Windows 11 x64 + WebView2，支持同机的官方 Windows DSH 桌面版、Windows 原生 CLI/Web 和 WSL2 CLI/Web；WSL2 不是前两种形态的前置条件。CI 检查已发布 DSH latest 契约，具体版本和验收边界见 [兼容性记录](docs/dsh-compatibility.md)，不保证未来版本自动兼容。请先在 issue 中讨论超出该范围的平台、通用连接器或大型架构变更。
 
 ## 补丁边界
 
@@ -34,6 +34,6 @@ cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
 - 用户可见变更更新 README 或 `docs/`。
 - 区分自动检查、实机观测和用户验收；给出精确候选身份，不将旧版结果或未发布修复写成公开版本已通过。
 
-普通用户反馈用 [issue 模板](https://github.com/StarCried/starlite-dsh/issues/new/choose)，安装与升级见 [用户指南](docs/user-guide.md) 和 [升级与支持](docs/upgrade.md)。安全问题遵循 [安全政策](SECURITY.md)，不要在公开 PR 或 issue 中附上利用细节或秘密。
+普通用户反馈用 [issue 模板](https://github.com/StarCried/starlite-desktop/issues/new/choose)，安装与升级见 [用户指南](docs/user-guide.md) 和 [升级与支持](docs/upgrade.md)。安全问题遵循 [安全政策](SECURITY.md)，不要在公开 PR 或 issue 中附上利用细节或秘密。
 
 提交者应理解并能够解释补丁，对其正确性、授权和测试结果负责。审查标准与代码来源无关，不会以自动生成作为跳过人工审查、测试或许可确认的理由。

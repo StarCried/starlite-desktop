@@ -1,20 +1,20 @@
 [package]
-name = "dsh-inochi2d-pet"
+name = "starlite-desktop"
 version = "0.4.1"
-description = "StarLite for DSH: lightweight VRM Windows companion"
+description = "StarLite Desktop: lightweight Windows VRM companion for AI Agents"
 authors = ["StarCried"]
 edition = "2021"
 license = "BSD-2-Clause"
 rust-version = "1.85"
 
 [lib]
-name = "dsh_inochi2d_pet_lib"
-# This alpha targets only the Windows desktop binary; mobile FFI artifacts add
+name = "starlite_desktop_lib"
+# This build targets only the Windows desktop binary; mobile FFI artifacts add
 # an unused DLL/static library and noisy linker work.
 crate-type = ["rlib"]
 
 [[bin]]
-name = "dsh-inochi2d-pet"
+name = "starlite-desktop"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -23,7 +23,7 @@ tauri-build = { version = "2.6.3", features = [] }
 [dependencies]
 atomic-write-file = "0.3.1"
 serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.145"
+serde_json = "1.0.157"
 sha2 = "=0.10.9"
 tauri = { version = "2.11.5", features = ["protocol-asset", "tray-icon"] }
 tauri-plugin-deep-link = "2.4.9"

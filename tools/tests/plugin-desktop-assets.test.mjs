@@ -25,8 +25,8 @@ async function file(root, path, bytes) { await mkdir(dirname(join(root, path)), 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "starlite-plugin-assets-")); temporary.push(root);
   await file(root, "packages/dsh-plugin/package.json", JSON.stringify({ version }));
-  await file(root, "apps/desktop/src-tauri/tauri.conf.json", JSON.stringify({ productName: "StarLite for DSH", version }));
-  await file(root, "apps/desktop/src-tauri/target/release/dsh-inochi2d-pet.exe", executable());
+  await file(root, "apps/desktop/src-tauri/tauri.conf.json", JSON.stringify({ productName: "StarLite Desktop", version }));
+  await file(root, "apps/desktop/src-tauri/target/release/starlite-desktop.exe", executable());
   await file(root, "LICENSE", "generated notice"); await file(root, "release-output/THIRD_PARTY_LICENSES.txt", "generated dependencies");
   await file(root, "release-output/character.json", JSON.stringify(starter));
   return root;
@@ -36,9 +36,9 @@ it("stages only four program files, binds version and hash, and leaves character
   const root = await fixture();
   await file(root, "release-output/private.vrm", "generated excluded fixture");
   const manifest = await stagePluginDesktop(root, join(root, "release-output/character.json"));
-  expect(manifest.executable).toEqual({ file: "dsh-inochi2d-pet.exe", bytes: 256, sha256: sha256(executable()) });
+  expect(manifest.executable).toEqual({ file: "starlite-desktop.exe", bytes: 256, sha256: sha256(executable()) });
   expect(manifest.defaultModel).toEqual(starter);
-  expect(await readFile(join(root, "packages/dsh-plugin/assets/windows-x64/dsh-inochi2d-pet.exe"))).toEqual(executable());
+  expect(await readFile(join(root, "packages/dsh-plugin/assets/windows-x64/starlite-desktop.exe"))).toEqual(executable());
   expect(assertDesktopManifest(manifest, { expectedVersion: version })).toBe(manifest);
   expect(() => assertDesktopManifest(manifest, { expectedVersion: "0.2.0" })).toThrow(/version/);
   await stagePluginDesktop(root, join(root, "release-output/character.json"));

@@ -7,7 +7,7 @@ import { assertWindowsGuiExecutable, parseCompanionManifest, prepareEmbeddedComp
 import { defaultModelsToAcquire } from "../src/launcher.js";
 
 const VERSION = "0.1.0-alpha.0";
-const EXE = "dsh-inochi2d-pet.exe";
+const EXE = "starlite-desktop.exe";
 const roots: string[] = [];
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -345,7 +345,7 @@ describe("embedded Windows companion and separate character bootstrap", () => {
     expect(() => parse(local)).not.toThrow();
     for (const changed of [
       {...f.manifest, version: "0.0.0"}, {...f.manifest, platform: "windows-arm64"},
-      {...f.manifest, executable: {...f.manifest.executable, file: "../dsh-inochi2d-pet.exe"}},
+      {...f.manifest, executable: {...f.manifest.executable, file: "../starlite-desktop.exe"}},
       {...f.manifest, executable: {...f.manifest.executable, bytes: 65 * 1024 * 1024}},
       {...f.manifest, executable: {...f.manifest.executable, sha256: "a".repeat(63)}},
       ...["http://127.0.0.1/file", "http://localhost/file", "http://192.168.1.1/file", "file:///tmp/a", "https://user:password@example.test/file", "https://example.test/file#fragment"].map(url => ({...f.manifest, defaultModel: {...f.manifest.defaultModel, url}})),

@@ -1,4 +1,4 @@
-import {parseControlFrame, type ControlAck, type ControlFrame, type ControlRelease, type ControlStage} from "@starcried/starlite-dsh-protocol";
+import {parseControlFrame, type ControlAck, type ControlFrame, type ControlRelease, type ControlStage} from "@starcried/starlite-desktop-protocol";
 import type {AnimationPlaybackResult} from "./vendor-types.js";
 
 export interface SessionOwner {leaseId:string; title:string}

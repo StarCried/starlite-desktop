@@ -1,5 +1,5 @@
 import { t, format, hostNotice } from "./i18n.js";
-import type {PetSnapshot,PetActivity,PetInteraction,PetAnswer} from "@starcried/starlite-dsh-protocol";
+import type {PetSnapshot,PetActivity,PetInteraction,PetAnswer} from "@starcried/starlite-desktop-protocol";
 import type {DesktopPreferences} from "./types.js";
 import {createQuestionForm} from "./question-form.js";
 import {createAgentIconElement,hasBuiltinBrandIcon} from "./agent-icons.js";

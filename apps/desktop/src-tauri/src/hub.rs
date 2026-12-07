@@ -2221,7 +2221,7 @@ fn is_agent_integrated(agent: &str) -> bool {
                     if entry
                         .path()
                         .join("node_modules")
-                        .join("dsh-starlite")
+                        .join("starlite-desktop")
                         .exists()
                     {
                         return true;
@@ -2230,7 +2230,7 @@ fn is_agent_integrated(agent: &str) -> bool {
             }
             home.join(".dsh")
                 .join("plugins")
-                .join("dsh-starlite")
+                .join("starlite-desktop")
                 .exists()
         }
         "codex" => {
@@ -3537,7 +3537,7 @@ mod tests {
                 "name": "Codex",
                 "persistent": true,
                 "pid": std::process::id(),
-                "sessionTitle": "starlite-dsh"
+                "sessionTitle": "starlite-desktop"
             })),
         );
         assert_eq!(status, 204);
@@ -3787,7 +3787,7 @@ mod tests {
         let emitter = Arc::new(RecordingEmitter::default());
         let server = HubServer::start(None, emitter.clone()).unwrap();
         let valid_url = format!(
-            "dsh-inochi2d-pet://connect?port=41234&token={}&instance={}",
+            "starlite://connect?port=41234&token={}&instance={}",
             "a".repeat(43),
             Uuid::new_v4()
         );
@@ -3924,7 +3924,7 @@ mod tests {
             "gpu-1",
             "POST",
             "/v1/dsh/connect",
-            Some(json!({ "protocolVersion": 1, "url": "dsh-inochi2d-pet://connect?port=1&token=a&instance=b" })),
+            Some(json!({ "protocolVersion": 1, "url": "starlite://connect?port=1&token=a&instance=b" })),
         );
         assert_eq!(status, 403);
 

@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { chmod, mkdir, rename, stat, unlink } from "node:fs/promises";
 import { dirname, posix } from "node:path";
 import { createInterface } from "node:readline";
-import { HUB_PROTOCOL_VERSION, MAX_HUB_BYTES } from "@starcried/starlite-dsh-protocol";
+import { HUB_PROTOCOL_VERSION, MAX_HUB_BYTES } from "@starcried/starlite-desktop-protocol";
 
 const MAX_IN_FLIGHT = 32;
 const REQUEST_TIMEOUT_MS = 45_000;

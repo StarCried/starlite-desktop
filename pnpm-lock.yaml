@@ -32,7 +32,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@starcried/starlite-dsh-protocol':
+      '@starcried/starlite-desktop-protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@tauri-apps/api':
@@ -60,7 +60,7 @@ importers:
 
   packages/agent-bridge:
     dependencies:
-      '@starcried/starlite-dsh-protocol':
+      '@starcried/starlite-desktop-protocol':
         specifier: workspace:*
         version: link:../protocol
 
@@ -70,7 +70,7 @@ importers:
         specifier: 11.0.2
         version: 11.0.2
     devDependencies:
-      '@starcried/starlite-dsh-protocol':
+      '@starcried/starlite-desktop-protocol':
         specifier: workspace:*
         version: link:../protocol
       '@types/node':
@@ -90,7 +90,7 @@ importers:
 
   tools/mock-source:
     devDependencies:
-      '@starcried/starlite-dsh-protocol':
+      '@starcried/starlite-desktop-protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@types/node':

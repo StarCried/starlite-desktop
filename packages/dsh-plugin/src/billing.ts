@@ -1,4 +1,4 @@
-import { parseBillingSnapshot, type BillingSnapshot } from "@starcried/starlite-dsh-protocol";
+import { parseBillingSnapshot, type BillingSnapshot } from "@starcried/starlite-desktop-protocol";
 import {readFile} from "node:fs/promises";
 import {deepSeekPricingPeriod} from "./pricing-period.js";
 

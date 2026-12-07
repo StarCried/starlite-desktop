@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it,vi} from "vitest";
-import {parsePetInteraction,type PetAnswer,type PetInteraction,type PetSnapshot} from "@starcried/starlite-dsh-protocol";
+import {parsePetInteraction,type PetAnswer,type PetInteraction,type PetSnapshot} from "@starcried/starlite-desktop-protocol";
 import {DshStateAggregator} from "../src/aggregator.js";
 import {QuestionBridge} from "../src/questions.js";
 const questions=[{id:"q",question:"Choose",detail:"Supporting detail",options:[{label:"Yes"},{label:"No"}],multiSelect:true}];

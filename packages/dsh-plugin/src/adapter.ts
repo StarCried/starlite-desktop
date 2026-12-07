@@ -175,10 +175,10 @@ export async function startDshAdapter(
   }).catch(() => {
     if (launchAbort.signal.aborted) return;
     context.logger?.warn?.(
-      "StarLite for DSH could not start the Windows companion; DSH will continue without it.",
+      "StarLite Desktop could not start the Windows companion; DSH will continue without it.",
     );
   });
-  context.logger?.info?.("StarLite for DSH status bridge is ready.");
+  context.logger?.info?.("StarLite Desktop status bridge is ready.");
 
   let closed = false;
   return async () => {

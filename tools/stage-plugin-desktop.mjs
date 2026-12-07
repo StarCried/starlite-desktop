@@ -17,15 +17,15 @@ export async function stagePluginDesktop(rootDirectory, descriptorPath) {
     : {schemaVersion:2,defaultModel:assertDefaultModel(descriptor)};
   const packageJson = JSON.parse(await ordinaryBuildFile(root, "packages/dsh-plugin/package.json"));
   const config = JSON.parse(await ordinaryBuildFile(root, "apps/desktop/src-tauri/tauri.conf.json"));
-  if (config.version !== packageJson.version || config.productName !== "StarLite for DSH") throw Error("desktop and plugin versions must match");
-  const executable = await ordinaryBuildFile(root, "apps/desktop/src-tauri/target/release/dsh-inochi2d-pet.exe");
+  if (config.version !== packageJson.version || config.productName !== "StarLite Desktop") throw Error("desktop and plugin versions must match");
+  const executable = await ordinaryBuildFile(root, "apps/desktop/src-tauri/target/release/starlite-desktop.exe");
   assertPortableExecutable(executable);
   const manifest = assertDesktopManifest({
     ...models, version: packageJson.version, platform: "windows-x64",
-    executable: { file: "dsh-inochi2d-pet.exe", sha256: sha256(executable), bytes: executable.length },
+    executable: { file: "starlite-desktop.exe", sha256: sha256(executable), bytes: executable.length },
   });
   const entries = [
-    ["dsh-inochi2d-pet.exe", executable],
+    ["starlite-desktop.exe", executable],
     ["LICENSE", await ordinaryBuildFile(root, "LICENSE", 1024 * 1024)],
     ["THIRD_PARTY_LICENSES.txt", await ordinaryBuildFile(root, "release-output/THIRD_PARTY_LICENSES.txt", 8 * 1024 * 1024)],
     ["manifest.json", Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`)],

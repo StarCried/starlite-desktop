@@ -14,7 +14,7 @@ foreach ($agent in 'codex','antigravity') {
         throw "Missing $agent setup in the installed CLI"
     }
 }
-$cli = Join-Path $install 'node_modules\dsh-starlite\dist\bridge.js'
+$cli = Join-Path $install 'node_modules\starlite-desktop\dist\bridge.js'
 $start = [Diagnostics.ProcessStartInfo]::new((Get-Command node).Source)
 foreach ($arg in $cli,'mcp','--agent','codex') { $start.ArgumentList.Add($arg) }
 $start.UseShellExecute = $false

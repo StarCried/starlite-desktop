@@ -1,4 +1,4 @@
-# StarLite for DSH project instructions
+# StarLite Desktop project instructions
 
 ## Product boundary
 
@@ -27,8 +27,8 @@
 - Keep the Cordis bundle, cross-process protocol, and Tauri desktop app in this
   repository. Reusable Inochi2D/VRM rendering and model preparation stay in the
   StarLite component repository (`StarCried/starlite`). Local checkout paths use
-  `starlite` and `starlite-dsh`. The GitHub repositories have been renamed to
-  `StarCried/starlite` and `StarCried/starlite-dsh` with user approval.
+  `starlite` and `starlite-desktop`. The GitHub repositories have been renamed to
+  `StarCried/starlite` and `StarCried/starlite-desktop` with user approval.
   Pushing source and publishing releases require explicit user approval.
 - Do not add Linux/macOS desktop targets, network-exposed remote Hosts, voice, chat,
   memory, telemetry, or auto-update without an approved

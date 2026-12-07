@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ServerResponse } from "node:http";
-import { PET_PROTOCOL_VERSION, type PetStateSource } from "@starcried/starlite-dsh-protocol";
+import { PET_PROTOCOL_VERSION, type PetStateSource } from "@starcried/starlite-desktop-protocol";
 import { isBrowserSafePort, startStatusServer } from "../src/server.js";
 import {DshStateAggregator} from "../src/aggregator.js";
 import {QuestionBridge} from "../src/questions.js";

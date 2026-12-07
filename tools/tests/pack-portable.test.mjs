@@ -13,7 +13,7 @@ afterEach(async () => {
     await rm(path, {recursive: true, force: true});
   }
 });
-const binary = "apps/desktop/src-tauri/target/release/dsh-inochi2d-pet.exe";
+const binary = "apps/desktop/src-tauri/target/release/starlite-desktop.exe";
 function executable(subsystem = 2) {
   const bytes = Buffer.alloc(256), pe = 64;
   bytes.writeUInt16LE(0x5a4d); bytes.writeUInt32LE(pe, 0x3c); bytes.writeUInt32LE(0x00004550, pe);
@@ -28,7 +28,7 @@ async function file(root, path, bytes) {
 async function fixture() {
   const root = await mkdtemp(join(await realpath(tmpdir()), "starlite-portable-")); temporary.push(root);
   await file(root, "package.json", JSON.stringify({version: "0.1.0-alpha.0"}));
-  await file(root, "apps/desktop/src-tauri/tauri.conf.json", JSON.stringify({productName: "StarLite for DSH", version: "0.1.0-alpha.0"}));
+  await file(root, "apps/desktop/src-tauri/tauri.conf.json", JSON.stringify({productName: "StarLite Desktop", version: "0.1.0-alpha.0"}));
   await file(root, binary, executable());
   await file(root, "LICENSE", "generated license fixture");
   await file(root, "release-output/THIRD_PARTY_LICENSES.txt", "generated dependency notice fixture");
@@ -40,13 +40,13 @@ it("packages exactly four flat files and preserves executable bytes without coll
   await file(root, "apps/desktop/src-tauri/target/release/forbidden.vrm", "artwork-free excluded fixture");
   await file(root, "release-output/private.blend", "artwork-free excluded fixture");
   const path = await packPortable(root), archive = await readFile(path);
-  expect(path).toBe(join(root, "release-output/StarLite-for-DSH_0.1.0-alpha.0_x64-portable.zip"));
+  expect(path).toBe(join(root, "release-output/StarLite-Desktop_0.1.0-alpha.0_x64-portable.zip"));
   const entries = readArchive(archive);
-  expect([...entries.keys()]).toEqual(["dsh-inochi2d-pet.exe", "LICENSE", "THIRD_PARTY_LICENSES.txt", "README.txt"]);
-  expect(entries.get("dsh-inochi2d-pet.exe")).toEqual(executable());
+  expect([...entries.keys()]).toEqual(["starlite-desktop.exe", "LICENSE", "THIRD_PARTY_LICENSES.txt", "README.txt"]);
+  expect(entries.get("starlite-desktop.exe")).toEqual(executable());
   const instructions = entries.get("README.txt").toString();
-  expect(instructions).toContain("export DSH_INOCHI2D_PET_EXE='D:\\Apps\\StarLite\\dsh-inochi2d-pet.exe'");
-  expect(instructions).toContain("$env:DSH_INOCHI2D_PET_EXE='D:\\Apps\\StarLite\\dsh-inochi2d-pet.exe'");
+  expect(instructions).toContain("export STARLITE_DESKTOP_EXE='D:\\Apps\\StarLite\\starlite-desktop.exe'");
+  expect(instructions).toContain("$env:STARLITE_DESKTOP_EXE='D:\\Apps\\StarLite\\starlite-desktop.exe'");
   expect(instructions).toContain("单个 VRM");
   expect(instructions).not.toContain("微光 ZIP");
   expect(instructions).toContain("WebView2"); expect(instructions).toContain("AppData");
@@ -74,8 +74,8 @@ it("rejects missing or empty notices, directories and mismatched or unsafe packa
   await expect(packPortable(root)).rejects.toThrow(/missing or unsafe/);
   for (const config of [
     {productName: "Other", version: "0.1.0-alpha.0"},
-    {productName: "StarLite for DSH", version: "0.2.0"},
-    {productName: "StarLite for DSH", version: "../../outside"},
+    {productName: "StarLite Desktop", version: "0.2.0"},
+    {productName: "StarLite Desktop", version: "../../outside"},
   ]) {
     await writeFile(join(root, "apps/desktop/src-tauri/tauri.conf.json"), JSON.stringify(config));
     await expect(packPortable(root)).rejects.toThrow(/identity and version/);

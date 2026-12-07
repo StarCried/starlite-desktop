@@ -2,18 +2,18 @@
 
 简体中文 · [English](user-guide.en.md)
 
-需要 Windows 11 x64、WebView2，并搭配以下任一种（或多种并行）Agent：**DeepSeek Harness (DSH)**（官方 Windows 桌面版、Windows 原生 CLI/Web、WSL2 CLI/Web）、**Codex** 或 **Antigravity**（本机与公钥免密 Remote SSH）。只安装一个 `dsh-starlite` 包：桌宠由插件或桥接按需准备和启动，不需要独立安装器、管理员权限或手动设置 EXE 路径。
+需要 Windows 11 x64、WebView2，并搭配以下任一种（或多种并行）Agent：**DeepSeek Harness (DSH)**（官方 Windows 桌面版、Windows 原生 CLI/Web、WSL2 CLI/Web）、**Codex** 或 **Antigravity**（本机与公钥免密 Remote SSH）。只安装一个 `starlite-desktop` 包：桌宠由插件或桥接按需准备和启动，不需要独立安装器、管理员权限或手动设置 EXE 路径。
 
-安装 `dsh-starlite` 默认使用 `latest`；需要固定版本时，使用 `dsh-starlite@版本号`，版本号见[正式发行](https://github.com/StarCried/starlite-dsh/releases)。[本地 Agent 与 SSH 接入](agent-integration.md) · [版本变化](../packages/dsh-plugin/CHANGELOG.md) · [兼容性与验收](dsh-compatibility.md) · [升级与排错](upgrade.md)
+安装 `starlite-desktop` 默认使用 `latest`；需要固定版本时，使用 `starlite-desktop@版本号`，版本号见[正式发行](https://github.com/StarCried/starlite-desktop/releases)。[本地 Agent 与 SSH 接入](agent-integration.md) · [版本变化](../packages/dsh-plugin/CHANGELOG.md) · [兼容性与验收](dsh-compatibility.md) · [升级与排错](upgrade.md)
 
 ## 安装
 
 ### Codex / Antigravity（含 Remote SSH，可独立使用或与 DSH 并行）
 
-不安装 DSH 也能直接使用。在 PowerShell 全局安装 `dsh-starlite`，按所用 Agent 生成并合并 MCP / Hooks 配置（已有 DSH 插件时可直接复用其中的 `dist/bridge.js`）：
+不安装 DSH 也能直接使用。在 PowerShell 全局安装 `starlite-desktop`，按所用 Agent 生成并合并 MCP / Hooks 配置（已有 DSH 插件时可直接复用其中的 `dist/bridge.js`）：
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 # 或 Antigravity（本机）：
 starlite-bridge snippet antigravity
@@ -25,14 +25,14 @@ starlite-bridge ssh-install <host>
 
 ### DSH：官方 Windows 桌面版
 
-在侧栏打开「插件 → 添加插件」，输入 `dsh-starlite`，点击安装并启用。若提示需要重启，从 DSH 托盘完全退出后重新启动。桌面版自带运行时和包管理器，不要求另外安装 Node.js 或 pnpm。
+在侧栏打开「插件 → 添加插件」，输入 `starlite-desktop`，点击安装并启用。若提示需要重启，从 DSH 托盘完全退出后重新启动。桌面版自带运行时和包管理器，不要求另外安装 Node.js 或 pnpm。
 
 桌面版使用独立的 `desktop` profile。CLI/Web 或 WSL 中已安装的插件不会自动出现在桌面版，需要在桌面版再安装一次；两边沿用同一 Windows 用户的 StarLite 模型与偏好。Windows 与 WSL 的 DSH 主目录通常也不同，不会自动同步会话或凭据。
 
 若通过命令行管理桌面插件，先启动一次 Desktop 初始化 profile，再完全退出 Desktop。使用 Desktop「管理 dsh 命令」注册的内置命令：
 
 ```powershell
-dsh plugin --profile desktop add dsh-starlite
+dsh plugin --profile desktop add starlite-desktop
 ```
 
 安装后重新打开 Desktop。独立 npm 安装的 `dsh` 不能管理受管 `desktop` profile，也不能用 `dsh --profile desktop` 启动桌面应用。
@@ -42,7 +42,7 @@ dsh plugin --profile desktop add dsh-starlite
 在 PowerShell 为日常 profile 安装插件，再启动：
 
 ```powershell
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
@@ -51,7 +51,7 @@ dsh --profile web
 在 WSL 终端安装并启动：
 
 ```bash
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
@@ -60,10 +60,10 @@ dsh --profile web
 如果同一 profile 曾安装旧名桥接，先移除旧包，避免同时运行两份：
 
 ```bash
-dsh plugin --profile web remove dsh-inochi2d-pet
+dsh plugin --profile web remove dsh-starlite
 ```
 
-此操作不删除 Windows 用户模型与设置。在 DSH 侧栏「插件」查找 `dsh-starlite`；旧版 DSH 在设置的插件列表中查看。桌宠设置位于 Windows 托盘中的 StarLite。
+此操作不删除 Windows 用户模型与设置。在 DSH 侧栏「插件」查找 `starlite-desktop`；旧版 DSH 在设置的插件列表中查看。桌宠设置位于 Windows 托盘中的 StarLite。
 
 ## 启动与模型许可
 
@@ -132,17 +132,17 @@ API Key 模式保留「今日 API 用量估算」和北京时间高峰／空闲�
 
 ## 升级与卸载
 
-停止 DSH 和桌宠后，更新同一 profile 中的 `dsh-starlite` 插件，再启动 DSH。桌面版也可从插件页按 DSH 提示更新／重新安装并重启。插件自动准备对应版本的 Windows 程序，用户模型、映射与偏好继续沿用。不要同时安装新旧桥接。
+停止 DSH 和桌宠后，更新同一 profile 中的 `starlite-desktop` 插件，再启动 DSH。桌面版也可从插件页按 DSH 提示更新／重新安装并重启。插件自动准备对应版本的 Windows 程序，用户模型、映射与偏好继续沿用。不要同时安装新旧桥接。
 
 卸载插件：
 
 ```bash
-dsh plugin --profile web remove dsh-starlite
+dsh plugin --profile web remove starlite-desktop
 ```
 
 退出 Windows 托盘中的 StarLite 后即可停止桌宠。插件准备的程序缓存与 AppData 用户模型／设置彼此独立；卸载插件不会主动删除用户模型和设置。如需清理用户数据，应另行确认后删除。
 
-桌面版从侧栏「插件」停用或卸载；也可完全退出 Desktop 后使用其内置 `dsh plugin --profile desktop remove dsh-starlite`。
+桌面版从侧栏「插件」停用或卸载；也可完全退出 Desktop 后使用其内置 `dsh plugin --profile desktop remove starlite-desktop`。
 
 ## 常见情况
 
@@ -151,7 +151,7 @@ dsh plugin --profile web remove dsh-starlite
 - **微光显示「待下载」**：选择微光后重启 DSH，插件会自动下载资源。选择「不显示模型」时不会下载。
 - **模型网格完全不动，但中键旋转视角、气泡和菜单都正常**：检查 Windows 是否关闭了系统动画效果（**设置 → 辅助功能 → 视觉效果 → 动画效果**）。当系统动画关闭时，WebView2 会触发 `prefers-reduced-motion: reduce`，共享 VRM 运行时会自动暂停待机、呼吸、摆尾、头眼跟随和拖动惯性（仅保留中键检视重绘静止帧）。注意：**ToDesk、RDP 等远程控制软件**在远控连接期间可能为了节省带宽而在内存中临时禁用 Windows 视觉效果与客户端动画（不改动注册表设置）；重新开启 Windows「动画效果」或断开远控后即可立即恢复，无需重启 StarLite。
 - **动作、眼球或眨眼不正确**：检查 VRM humanoid、lookAt 和 blink 映射及导出结果。只有文件或骨骼名字正确并不足够，VRM 内必须实际配置对应映射。
-- **程序缓存损坏、重装后仍不出现**：先完全退出所有 DSH 和 StarLite。在 Windows 文件资源管理器打开 `%LOCALAPPDATA%\StarCried\StarLite\companions`，只删除出错的「版本号－哈希」子目录，再启动 DSH，插件会重新准备程序；默认模型尚未缓存时需要重新下载。不要删除 `%APPDATA%\com.starcried.dsh-inochi2d-pet`，那里保存导入模型、映射和偏好。WSL 也使用同一个 Windows 程序缓存，无需重配模型。
+- **程序缓存损坏、重装后仍不出现**：先完全退出所有 DSH 和 StarLite。在 Windows 文件资源管理器打开 `%LOCALAPPDATA%\StarCried\StarLite\companions`，只删除出错的「版本号－哈希」子目录，再启动 DSH，插件会重新准备程序；默认模型尚未缓存时需要重新下载。不要删除 `%APPDATA%\com.starcried.starlite-desktop`，那里保存导入模型、映射和偏好。WSL 也使用同一个 Windows 程序缓存，无需重配模型。
 - **余额未配置／不可用**：先确认卡片来源。账号模式检查 DSH 登录状态与网络；API 模式检查官方 API Key 与端点。查询失败后可稍后再次单击；旧版 DSH 未提供账号服务时需升级 DSH，或继续使用 API Key。
 
 开发者构建、本地 tarball 验收与本机资源服务见 [开发说明](development.md)。

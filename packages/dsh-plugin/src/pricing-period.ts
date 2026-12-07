@@ -1,4 +1,4 @@
-import type {BillingSnapshot} from "@starcried/starlite-dsh-protocol";
+import type {BillingSnapshot} from "@starcried/starlite-desktop-protocol";
 
 // Public DeepSeek rule, verified 2026-10-10:
 // https://api-docs.deepseek.com/zh-cn/quick_start/pricing/

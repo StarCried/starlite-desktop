@@ -1,8 +1,8 @@
-# StarLite for DSH release workflow
+# StarLite Desktop release workflow
 
-One public package (`dsh-starlite`) includes the Windows program. Example VRMs
+One public package (`starlite-desktop`) includes the Windows program. Example VRMs
 remain separate downloads. Published artifacts and tags are immutable.
-[Current releases](https://github.com/StarCried/starlite-dsh/releases) and
+[Current releases](https://github.com/StarCried/starlite-desktop/releases) and
 [historical evidence](release-history.md) describe past deliveries; a new release's
 `release-manifest.json` identifies exactly what is prepared and verified.
 
@@ -14,7 +14,7 @@ pnpm release plan
 pnpm release version
 ```
 
-Select only `dsh-starlite`. Changesets owns its version and
+Select only `starlite-desktop`. Changesets owns its version and
 [changelog](../packages/dsh-plugin/CHANGELOG.md); the version command synchronizes
 workspace/private packages, Tauri and owned Cargo entries. It does not commit.
 Review the diff and both packaged READMEs: install commands, released/development
@@ -81,7 +81,7 @@ against the manifest, then waits for the `npm-release` environment. It downloads
 that same run's files without rebuilding. Retry with the same `run_id`; artifacts
 are retained for 14 days, so retain a local reviewed copy for longer recovery.
 Configure required reviewers for that environment. In npm configure the trusted
-publisher for `StarCried/starlite-dsh`, workflow `publish.yml`, environment
+publisher for `StarCried/starlite-desktop`, workflow `publish.yml`, environment
 `npm-release`, allowing `npm publish` and `npm dist-tag`. This is account-side setup
 after pushing the workflow, **not already verified by adding the file**.
 The workflow uses GitHub-hosted runners, Node 24, npm 11.21.0 (OIDC dist-tag support)

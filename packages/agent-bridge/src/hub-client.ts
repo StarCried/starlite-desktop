@@ -14,9 +14,9 @@ import {
   type HubEventInput,
   type HubRuntimeDescriptor,
   type HubSourceRegistration,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 
-const DEFAULT_APP_ID = "com.starcried.dsh-inochi2d-pet";
+const DEFAULT_APP_ID = "com.starcried.starlite-desktop";
 const HEALTH_TIMEOUT_MS = 1_500;
 const REQUEST_TIMEOUT_MS = 5_000;
 const CONTROL_TIMEOUT_MS = 40_000;
@@ -104,7 +104,7 @@ export class StarLiteHubClient {
     const explicit =
       this.#options.executable?.trim() ||
       env.STARLITE_EXE?.trim() ||
-      env.DSH_INOCHI2D_PET_EXE?.trim();
+      env.STARLITE_DESKTOP_EXE?.trim();
     if (explicit) {
       return (await isRegularFile(explicit)) ? explicit : undefined;
     }
@@ -127,7 +127,7 @@ export class StarLiteHubClient {
       const candidates: Array<{ path: string; mtimeMs: number }> = [];
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
-        for (const exeName of ["starlite.exe", "dsh-inochi2d-pet.exe"]) {
+        for (const exeName of ["starlite-desktop.exe", "starlite.exe"]) {
           const candidate = join(companionsRoot, entry.name, exeName);
           const info = await stat(candidate).catch(() => undefined);
           if (info?.isFile()) {

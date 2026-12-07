@@ -6,7 +6,7 @@ import {
   parseControlPerform,
   parseControlStage,
   sanitizeBubbleText,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import { CodexTitleIndex } from "./codex-titles.js";
 import { codexActivityEvents, defaultAgentDisplayName, normalizeHookEvent } from "./hook.js";
 import type { StarLiteHubClient } from "./hub-client.js";

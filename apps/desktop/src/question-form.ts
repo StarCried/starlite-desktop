@@ -1,5 +1,5 @@
 import { t, format } from "./i18n.js";
-import {parsePetAnswer,type PetAnswer,type PetInteraction} from "@starcried/starlite-dsh-protocol";
+import {parsePetAnswer,type PetAnswer,type PetInteraction} from "@starcried/starlite-desktop-protocol";
 
 /** Drafts exist only in this DOM instance, never storage or logs. */
 export function createQuestionForm(request:PetInteraction,submit:(answer:PetAnswer)=>Promise<void>):HTMLFormElement{

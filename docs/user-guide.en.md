@@ -2,16 +2,16 @@
 
 [简体中文](user-guide.md) · English · [README](../README.en.md)
 
-Requires Windows 11 x64, WebView2, and at least one supported Agent: **DeepSeek Harness (DSH)** (official Windows Desktop, native Windows CLI/Web, or WSL2 CLI/Web), **Codex**, or **Antigravity** (local and public-key Remote SSH)—used standalone or side by side. Installing `dsh-starlite` uses `latest`. To pin a version, choose it from [published releases](https://github.com/StarCried/starlite-dsh/releases) and install `dsh-starlite@VERSION`. See also the [Local Agent & SSH guide](agent-integration.en.md).
+Requires Windows 11 x64, WebView2, and at least one supported Agent: **DeepSeek Harness (DSH)** (official Windows Desktop, native Windows CLI/Web, or WSL2 CLI/Web), **Codex**, or **Antigravity** (local and public-key Remote SSH)—used standalone or side by side. Installing `starlite-desktop` uses `latest`. To pin a version, choose it from [published releases](https://github.com/StarCried/starlite-desktop/releases) and install `starlite-desktop@VERSION`. See also the [Local Agent & SSH guide](agent-integration.en.md).
 
 ## Install
 
 ### Codex / Antigravity (including Remote SSH, standalone or alongside DSH)
 
-You can run StarLite without DSH. Install `dsh-starlite` globally in PowerShell and generate the MCP/Hooks snippet for your Agent (an existing DSH plugin installation can reuse its bundled `dist/bridge.js`):
+You can run StarLite without DSH. Install `starlite-desktop` globally in PowerShell and generate the MCP/Hooks snippet for your Agent (an existing DSH plugin installation can reuse its bundled `dist/bridge.js`):
 
 ```powershell
-npm install -g dsh-starlite
+npm install -g starlite-desktop
 starlite-bridge snippet codex
 # Or Antigravity (local):
 starlite-bridge snippet antigravity
@@ -23,14 +23,14 @@ After merging the configuration and restarting your Agent, the first connection 
 
 ### DSH (Windows Desktop / CLI/Web / WSL2)
 
-For **official Windows Desktop**, open **Plugins → Add plugin**, install `dsh-starlite`, and enable it. Fully exit DSH through its tray if a restart is requested. The desktop app provides its own runtime and package manager.
+For **official Windows Desktop**, open **Plugins → Add plugin**, install `starlite-desktop`, and enable it. Fully exit DSH through its tray if a restart is requested. The desktop app provides its own runtime and package manager.
 
 Desktop uses a managed `desktop` profile. A plugin installed in CLI/Web or WSL is not automatically installed there. Model preferences belong to the Windows user and can be shared, but DSH sessions and credentials in separate homes/profiles are not synchronized.
 
 For **native Windows CLI/Web**, run in PowerShell; for **WSL2**, run in the WSL terminal:
 
 ```sh
-dsh plugin --profile web add dsh-starlite
+dsh plugin --profile web add starlite-desktop
 dsh --profile web
 ```
 
@@ -39,7 +39,7 @@ Replace `web` with the actual profile. WSL requires Windows interoperability. Do
 For command-line management of Desktop, initialize it once, fully exit it, and use the **bundled command registered by Desktop**:
 
 ```powershell
-dsh plugin --profile desktop add dsh-starlite
+dsh plugin --profile desktop add starlite-desktop
 ```
 
 Reopen the desktop app afterward. A separately installed npm `dsh` cannot manage this managed profile, and `dsh --profile desktop` is not a desktop-app launcher.
@@ -47,7 +47,7 @@ Reopen the desktop app afterward. A separately installed npm `dsh` cannot manage
 If the same profile has the old bridge, remove it before installing the replacement:
 
 ```sh
-dsh plugin --profile web remove dsh-inochi2d-pet
+dsh plugin --profile web remove dsh-starlite
 ```
 
 This does not remove Windows user models or preferences.
@@ -104,12 +104,12 @@ API-key mode retains today's API usage estimate and the China Standard Time peak
 
 ## Upgrade or uninstall
 
-Fully stop DSH and StarLite, update `dsh-starlite` in the same profile, and restart DSH. Desktop users can update/reinstall through Plugins. Existing user data is retained; do not install old and new bridges together.
+Fully stop DSH and StarLite, update `starlite-desktop` in the same profile, and restart DSH. Desktop users can update/reinstall through Plugins. Existing user data is retained; do not install old and new bridges together.
 
 ```sh
-dsh plugin --profile web remove dsh-starlite
+dsh plugin --profile web remove starlite-desktop
 ```
 
-Desktop users can disable/remove it in Plugins, or fully exit Desktop and use its bundled `dsh plugin --profile desktop remove dsh-starlite`. Quit StarLite from the Windows tray. Removing the plugin does not delete user models or preferences.
+Desktop users can disable/remove it in Plugins, or fully exit Desktop and use its bundled `dsh plugin --profile desktop remove starlite-desktop`. Quit StarLite from the Windows tray. Removing the plugin does not delete user models or preferences.
 
 See [upgrade and troubleshooting](upgrade.en.md) for cache repair. Do not clear AppData as an upgrade step. Windows binaries are unsigned; verify the official release and SHA-256 rather than disabling Windows protection.

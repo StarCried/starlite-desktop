@@ -1,7 +1,7 @@
 import { open, readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { sanitizeBubbleText } from "@starcried/starlite-dsh-protocol";
+import { sanitizeBubbleText } from "@starcried/starlite-desktop-protocol";
 
 const MAX_TAIL_BYTES = 512 * 1024;
 const MAX_ROLLOUT_HEADER_BYTES = 4_096;

@@ -76,7 +76,7 @@ describe("MultiSourceAggregator & PetAgentBar", () => {
       state: "working",
       activity: "editing",
       toolName: "edit_file",
-      sessionTitle: "starlite-dsh",
+      sessionTitle: "starlite-desktop",
       emittedAt: 10_100,
     });
     expect(aggregator.current().channel).toBe("hub");
@@ -94,7 +94,7 @@ describe("MultiSourceAggregator & PetAgentBar", () => {
       state: "working",
       activity: "tool",
       toolName: "mcp__blender__render_scene",
-      sessionTitle: "starlite-dsh",
+      sessionTitle: "starlite-desktop",
       emittedAt: 10_150,
     });
     expect(aggregator.current().snapshot.bubble?.text).toBe("正在使用 blender / render_scene…");
@@ -315,14 +315,14 @@ describe("MultiSourceAggregator & PetAgentBar", () => {
         emittedAt: 1,
         state: "working",
         activity: "command",
-        session: { ref: SRC_CODEX, title: "starlite-dsh" },
+        session: { ref: SRC_CODEX, title: "starlite-desktop" },
         source: codexSource,
       },
       false,
       "compact",
     );
     expect(output.querySelector(".bubble-title [data-agent-icon='codex']")).not.toBeNull();
-    expect(output.querySelector(".bubble-title")?.textContent).toBe("starlite-dsh");
+    expect(output.querySelector(".bubble-title")?.textContent).toBe("starlite-desktop");
     expect(output.querySelector(".bubble-content")?.textContent).toBe("运行命令");
     expect(output.querySelector("img")).toBeNull();
 

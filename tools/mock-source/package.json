@@ -1,5 +1,5 @@
 {
-  "name": "@starcried/starlite-dsh-mock-source",
+  "name": "@starcried/starlite-desktop-mock-source",
   "version": "0.4.1",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "start": "node dist/index.js"
   },
   "devDependencies": {
-    "@starcried/starlite-dsh-protocol": "workspace:*",
+    "@starcried/starlite-desktop-protocol": "workspace:*",
     "@types/node": "^24.10.0",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"

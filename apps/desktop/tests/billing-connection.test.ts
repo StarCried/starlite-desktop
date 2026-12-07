@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { StatusConnection } from "../src/connection.js";
-import { BILLING_REQUEST_TIMEOUT_MS } from "@starcried/starlite-dsh-protocol";
-const URL = "dsh-inochi2d-pet://connect?port=45678&token=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&instance=123e4567-e89b-42d3-a456-426614174000";
+import { BILLING_REQUEST_TIMEOUT_MS } from "@starcried/starlite-desktop-protocol";
+const URL = "starlite://connect?port=45678&token=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&instance=123e4567-e89b-42d3-a456-426614174000";
 const valid = {billingVersion:1,checkedAt:1,balance:{status:"ready",balances:[{currency:"CNY",remaining:12}]},
   today:{date:"2026-10-08",timeZone:"Asia/Shanghai",partial:false,pricedRequests:0,unpricedRequests:0,pricingDate:"2026-10-08",estimates:[]}};
 const callbacks={onSnapshot:()=>{},onConnected:()=>{},onDisconnected:()=>{}};

@@ -17,6 +17,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@starcried/starlite-dsh-protocol": "workspace:*"
+    "@starcried/starlite-desktop-protocol": "workspace:*"
   }
 }

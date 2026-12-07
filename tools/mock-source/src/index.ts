@@ -5,7 +5,7 @@ import {
   type PetSnapshot,
   type PetState,
   type PetStateSource,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import { buildConnectionUrl } from "../../../packages/dsh-plugin/src/launcher.js";
 import { startStatusServer } from "../../../packages/dsh-plugin/src/server.js";
 
@@ -53,7 +53,7 @@ const url = buildConnectionUrl({
   token: server.token,
   instanceId: randomUUID(),
 });
-const executable = process.env.DSH_INOCHI2D_PET_EXE || "explorer.exe";
+const executable = process.env.STARLITE_DESKTOP_EXE || "explorer.exe";
 const child = spawn(executable, [url], {
   shell: false,
   stdio: "ignore",

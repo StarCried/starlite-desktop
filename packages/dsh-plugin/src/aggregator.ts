@@ -8,7 +8,7 @@ import {
   type PetStateSource,
   type PetSession,
   type PetActivity,
-} from "@starcried/starlite-dsh-protocol";
+} from "@starcried/starlite-desktop-protocol";
 import {randomUUID} from "node:crypto";
 
 const COMPLETED_LATCH_MS = 6_000;

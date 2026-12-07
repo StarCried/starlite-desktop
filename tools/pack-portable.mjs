@@ -3,8 +3,8 @@ import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BINARY = "dsh-inochi2d-pet.exe";
-const PRODUCT = "StarLite for DSH";
+const BINARY = "starlite-desktop.exe";
+const PRODUCT = "StarLite Desktop";
 
 export function assertPortableExecutable(bytes) {
   if (bytes.length < 64 || bytes.readUInt16LE(0) !== 0x5a4d) throw Error("portable executable is not a PE file");
@@ -35,7 +35,7 @@ export async function packPortable(rootDirectory) {
   ];
   const outputDirectory = join(root, "release-output");
   await mkdir(outputDirectory, {recursive: true});
-  const output = join(outputDirectory, `StarLite-for-DSH_${config.version}_x64-portable.zip`);
+  const output = join(outputDirectory, `StarLite-Desktop_${config.version}_x64-portable.zip`);
   // Existing outputs are reviewable artifacts: never silently replace them.
   await writeFile(output, zip(entries), {flag: "wx"});
   return output;
@@ -58,33 +58,33 @@ async function ordinaryFile(root, relativePath) {
 }
 
 function portableInstructions(version) {
-  return `StarLite for DSH ${version} · Windows 11 x64 免安装版
+  return `StarLite Desktop ${version} · Windows 11 x64 免安装版
 
-需要 Windows WebView2，以及 Windows 原生 CLI/Web 或 WSL2 中已经可用的 DSH。
-普通使用请安装统一 dsh-starlite 插件，插件会自动准备程序和默认模型。
+需要 Windows WebView2，以及 DSH、Codex 或 Antigravity。
+普通使用请安装统一 starlite-desktop 包，首次启动会自动准备程序和默认模型。
 本免安装版仅供显式选择程序路径的维护与验收使用。
 本程序未签名。请核对作者提供的 SHA256SUMS，不要关闭系统防护。
 
 1. 将本目录解压到固定位置，例如 D:\\Apps\\StarLite，不要修改 EXE 文件名。
 2. 双击 ${BINARY} 打开设置，需要自定义模型时直接导入单个 VRM 文件。
 3. 在运行 DSH 的终端给日常 profile 安装同版本插件：
-   dsh plugin --profile web add /path/to/dsh-starlite-${version}.tgz
+   dsh plugin --profile web add /path/to/starlite-desktop-${version}.tgz
 4. WSL 终端设置 Windows EXE 的绝对路径，然后启动：
-   export DSH_INOCHI2D_PET_EXE='D:\\Apps\\StarLite\\${BINARY}'
+   export STARLITE_DESKTOP_EXE='D:\\Apps\\StarLite\\${BINARY}'
    dsh --profile web
 
    Windows PowerShell 使用：
-   $env:DSH_INOCHI2D_PET_EXE='D:\\Apps\\StarLite\\${BINARY}'
+   $env:STARLITE_DESKTOP_EXE='D:\\Apps\\StarLite\\${BINARY}'
    dsh --profile web
 
 将路径和 web 换成自己的目录及 profile。日常可将 export 一行加入自己的 shell 配置，
 或和 dsh 命令一起保存为启动脚本。移动 EXE 后请同步修改路径。
 免安装版不会注册启动协议；显式路径优先于已有安装器的注册。
 
-桌宠仅在 DSH 连接后出现；未启动 DSH 时可从托盘打开设置。
+桌宠仅在 Agent 连接后出现；未启动 Agent 时可从托盘打开设置。
 设置、模型与窗口偏好仍保存在 Windows AppData，未保存在本目录。
 升级前退出桌宠，解压新版本到程序目录；用户数据保留。
-卸载桥接使用 dsh plugin --profile web remove dsh-starlite，退出桌宠后可删除本目录。
+卸载 DSH 插件使用 dsh plugin --profile web remove starlite-desktop，退出桌宠后可删除本目录。
 删除程序目录不会删除 AppData 中的用户模型与设置。
 
 程序采用 BSD-2-Clause，见 LICENSE；依赖许可见 THIRD_PARTY_LICENSES.txt。

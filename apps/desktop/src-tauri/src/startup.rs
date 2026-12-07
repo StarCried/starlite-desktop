@@ -65,7 +65,7 @@ pub fn is_valid_connection_url(raw: &str) -> bool {
     let Ok(url) = raw.parse::<tauri::Url>() else {
         return false;
     };
-    if !matches!(url.scheme(), "dsh-inochi2d-pet" | "starlite")
+    if url.scheme() != "starlite"
         || url.host_str() != Some("connect")
         || !matches!(url.path(), "" | "/")
         || !url.username().is_empty()
@@ -154,7 +154,7 @@ mod tests {
 
     fn connection() -> String {
         format!(
-            "dsh-inochi2d-pet://connect?port=41234&token={}&instance=12345678-1234-4234-8234-123456789abc",
+            "starlite://connect?port=41234&token={}&instance=12345678-1234-4234-8234-123456789abc",
             "a".repeat(43)
         )
     }
@@ -173,7 +173,7 @@ mod tests {
         let first = connection();
         let second = first.replace("port=41234", "port=41235");
         let state = InitialConnection::from_arguments(["pet.exe"]);
-        state.remember_first_valid(["pet.exe", "dsh-inochi2d-pet://connect?invalid=1"]);
+        state.remember_first_valid(["pet.exe", "starlite://connect?invalid=1"]);
         state.remember_first_valid(["pet.exe", first.as_str(), "--unexpected"]);
         assert!(state.first_url().is_none());
         state.remember_first_valid(["pet.exe", first.as_str()]);
@@ -194,10 +194,6 @@ mod tests {
         assert!(is_connection_launch(["pet.exe", url.as_str()]));
         assert!(is_connection_launch([
             "pet.exe",
-            url.replace("dsh-inochi2d-pet:", "starlite:").as_str()
-        ]));
-        assert!(is_connection_launch([
-            "pet.exe",
             url.replace("connect?", "connect/?").as_str()
         ]));
         assert!(!is_connection_launch(["pet.exe", url.as_str(), "--extra"]));
@@ -214,7 +210,8 @@ mod tests {
         let url = connection();
         for invalid in [
             "not a url".into(),
-            url.replace("dsh-inochi2d-pet:", "https:"),
+            url.replace("starlite:", "https:"),
+            url.replace("starlite:", "dsh-inochi2d-pet:"),
             url.replace("//connect?", "//settings?"),
             url.replace("//connect?", "//user@connect?"),
             url.replace("//connect?", "//connect:1234?"),
@@ -228,7 +225,7 @@ mod tests {
             url.replace("port=41234", "port=04123"),
             url.replace("token=", "token=too-long-"),
             url.replace("instance=12345678-1234-4234", "instance=12345678-1234-1234"),
-            "dsh-inochi2d-pet://connect".into(),
+            "starlite://connect".into(),
         ] {
             assert!(!is_connection_launch(["pet.exe", invalid.as_str()]));
         }

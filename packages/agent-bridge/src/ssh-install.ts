@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { posix } from "node:path";
-import { parseRemoteHost } from "@starcried/starlite-dsh-protocol";
+import { parseRemoteHost } from "@starcried/starlite-desktop-protocol";
 
 export const STARLITE_CHARACTER_SKILL_MD = `---
 name: starlite-character
@@ -26,7 +26,7 @@ export const STARLITE_PLUGIN_MANIFEST = {
   },
   repository: {
     type: "git",
-    url: "https://github.com/StarCried/starlite-dsh",
+    url: "https://github.com/StarCried/starlite-desktop",
   },
 } as const;
 

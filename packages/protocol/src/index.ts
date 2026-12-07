@@ -70,7 +70,7 @@ export function parsePetConnectionUrl(rawUrl: string): PetConnectionDescriptor {
     throw new Error("pet connection URL is invalid");
   }
   if (
-    (url.protocol !== "dsh-inochi2d-pet:" && url.protocol !== "starlite:") ||
+    url.protocol !== "starlite:" ||
     url.hostname !== "connect" ||
     (url.pathname !== "" && url.pathname !== "/") ||
     url.username !== "" ||

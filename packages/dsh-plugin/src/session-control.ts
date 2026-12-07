@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CONTROL_LEASE_MS, isOpaqueRef, parseControlAck, parseControlDesktopReport, parseControlFrame, parseControlPerform, parseControlRelease, parseControlStage, sanitizeBubbleText,
-  type ControlAck, type ControlDesktopReport, type ControlFrame, type ControlPerform, type ControlReleaseReason, type ControlStage } from "@starcried/starlite-dsh-protocol";
+  type ControlAck, type ControlDesktopReport, type ControlFrame, type ControlPerform, type ControlReleaseReason, type ControlStage } from "@starcried/starlite-desktop-protocol";
 
 export interface ControlResult { status: ControlAck["status"]; reason?: string }
 type Command = { kind: "acquire"; sessionTitle: string } | { kind: "activity" } | ({ kind: "perform" } & ControlPerform) | ({ kind: "stage" } & ControlStage) | { kind: "cancel"; targetId: string } | { kind: "release"; reason: ControlReleaseReason };
