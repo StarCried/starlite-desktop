@@ -147,8 +147,7 @@ dsh plugin --profile web remove starlite-desktop
 ## 常见情况
 
 - **没有自动出现**：确认当前 Host/profile 已安装并启用插件、系统已有 WebView2；WSL 还需 Windows 互操作。检查 DSH 的插件提示或从托盘打开设置；有另一 Host 正连接时先退出它。
-- **首次下载失败**：检查能否访问清单中固定的 HTTPS 模型地址，稍后重启 DSH 可重试。检查失败不会导入或替换模型，DSH 可以继续使用。
-- **微光显示「待下载」**：选择微光后重启 DSH，插件会自动下载资源。选择「不显示模型」时不会下载。
+- **首次下载失败 / 微光显示「待下载」**：示例模型下载会自动读取 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` / `NO_PROXY` 环境变量及 Windows 系统代理（支持 HTTP/HTTPS CONNECT 与 SOCKS5）。若处于代理环境，请确认代理客户端运行正常且可访问 GitHub，然后重启已接入的 Agent（Antigravity / Codex）或 DSH 自动重试；下载失败不会导入或替换模型，也不阻止 Agent 启动。选择「不显示模型」时不会下载。
 - **模型网格完全不动，但中键旋转视角、气泡和菜单都正常**：检查 Windows 是否关闭了系统动画效果（**设置 → 辅助功能 → 视觉效果 → 动画效果**）。当系统动画关闭时，WebView2 会触发 `prefers-reduced-motion: reduce`，共享 VRM 运行时会自动暂停待机、呼吸、摆尾、头眼跟随和拖动惯性（仅保留中键检视重绘静止帧）。注意：**ToDesk、RDP 等远程控制软件**在远控连接期间可能为了节省带宽而在内存中临时禁用 Windows 视觉效果与客户端动画（不改动注册表设置）；重新开启 Windows「动画效果」或断开远控后即可立即恢复，无需重启 StarLite。
 - **动作、眼球或眨眼不正确**：检查 VRM humanoid、lookAt 和 blink 映射及导出结果。只有文件或骨骼名字正确并不足够，VRM 内必须实际配置对应映射。
 - **程序缓存损坏、重装后仍不出现**：先完全退出所有 DSH 和 StarLite。在 Windows 文件资源管理器打开 `%LOCALAPPDATA%\StarCried\StarLite\companions`，只删除出错的「版本号－哈希」子目录，再启动 DSH，插件会重新准备程序；默认模型尚未缓存时需要重新下载。不要删除 `%APPDATA%\com.starcried.starlite-desktop`，那里保存导入模型、映射和偏好。WSL 也使用同一个 Windows 程序缓存，无需重配模型。

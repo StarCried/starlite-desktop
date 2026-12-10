@@ -8,7 +8,7 @@ StarLite 不在 npm 安装阶段运行模型下载脚本。npm 包携带 Windows
 
 | 用途 | 何时发生 | 目标与数据 |
 | --- | --- | --- |
-| 示例模型 | 启动时选中的示例尚未导入，或用户已请求更新该示例；且下载缓存缺失或校验失败 | 对程序清单中固定的 GitHub Release VRM 地址发送 HTTPS GET；允许跳转至 `release-assets.githubusercontent.com`。不携带 Cookie、API Key 或会话内容 |
+| 示例模型 | 启动时选中的示例尚未导入，或用户已请求更新该示例；且下载缓存缺失或校验失败 | 对程序清单中固定的 GitHub Release VRM 地址发送 HTTPS GET；允许跳转至 `release-assets.githubusercontent.com`。自动遵守 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` / `NO_PROXY` 环境变量与 Windows 系统代理（支持 HTTP/HTTPS CONNECT 与 SOCKS5，本机回环链路始终直连）。不携带 Cookie、API Key 或会话内容 |
 | DeepSeek 登录账号余额 | 用户打开费用卡，DSH 账号已登录，且余额缓存过期 | 调用官方 Host 的 `deepseekAccount.getBalance`；由 DSH 向其配置的 Platform origin 的 `/api/v0/users/get_user_summary` 查询充值与赠金。登录令牌由 DSH 处理，不交给 StarLite 或桌宠。余额缓存 60 秒 |
 | DeepSeek API Key 余额 | 未登录／无账号服务，已配置支持的官方 API Key，用户打开费用卡且缓存过期 | GET `https://api.deepseek.com/user/balance`；仅向该官方端点发送 DSH 中已有的 API Key，不允许重定向。余额缓存 60 秒 |
 | 桌宠状态与答题 | DSH 与桌宠运行期间 | 本机 `127.0.0.1` 随机端口，进程级临时令牌认证；状态、受限文字及用户主动提交的回答留在本机链路 |
@@ -37,6 +37,6 @@ DSH 未启动插件时不会下载示例。取消模型卡片中待处理的更�
 
 ## 给审阅者的核对入口
 
-下载与重定向：[`bootstrap.ts`](../packages/dsh-plugin/src/bootstrap.ts)；余额请求：[`billing.ts`](../packages/dsh-plugin/src/billing.ts)；本机接口：[`server.ts`](../packages/dsh-plugin/src/server.ts)。发布件中的实际清单与源码应一起核对，不能只从压缩后的调用名称推断联网能力。
+下载与重定向：[`bootstrap.ts`](../packages/dsh-plugin/src/bootstrap.ts) 与 [`proxy-fetch.ts`](../packages/dsh-plugin/src/proxy-fetch.ts)；余额请求：[`billing.ts`](../packages/dsh-plugin/src/billing.ts)；本机接口：[`server.ts`](../packages/dsh-plugin/src/server.ts)。发布件中的实际清单与源码应一起核对，不能只从压缩后的调用名称推断联网能力。
 
 第三方目录的“未声明行为”可能指其静态扫描结果与运行时观察不一致，并非 DSH 的统一权限声明格式。应提供包版本、上述清单、访问域名及触发条件申请复核；这份说明本身不保证其自动扫描通过。不要添加目录未规定的 `dsh.permissions` 字段，也不要通过改名、延迟请求或隐藏下载来规避检测。

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, mkdtemp, open, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { isAbsolute, join, parse, resolve, sep } from "node:path";
+import { createProxyAwareFetch } from "./proxy-fetch.js";
 
 const LIMIT = 64 * 1024 * 1024;
 const NOTICE_LIMIT = 8 * 1024 * 1024;
@@ -106,7 +107,7 @@ export async function prepareEmbeddedCompanion(options: PrepareCompanionOptions)
       try { assertDigest(cached, selected); defaultModelReady = true; }
       catch { /* Only a bounded ordinary cache file may be repaired from the pinned source. */ }
     }
-    if (!defaultModelReady) await downloadCharacter(selected, directory, selected.file, options.fetch ?? fetch, options.signal);
+    if (!defaultModelReady) await downloadCharacter(selected, directory, selected.file, options.fetch ?? createProxyAwareFetch(), options.signal);
     defaultModelReady = true;
   } catch {
     options.signal?.throwIfAborted();
@@ -171,7 +172,9 @@ export function assertWindowsGuiExecutable(bytes: Buffer): void {
 }
 
 async function downloadCharacter(source: DefaultModelSource, directory: string, filename: string, request: typeof fetch, signal?: AbortSignal): Promise<void> {
-  const timeout = AbortSignal.timeout(30_000);
+  // Allow 90s for ~11 MiB VRM transfers over slower proxies; proxy-fetch bounds
+  // connect, TLS handshake, and response headers separately so unreachable hosts fail fast.
+  const timeout = AbortSignal.timeout(90_000);
   const downloadSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const response = await characterResponse(source.url, request, downloadSignal);
   if (!response.ok || response.redirected || !response.body) {
