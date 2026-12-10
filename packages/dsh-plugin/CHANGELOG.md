@@ -1,5 +1,15 @@
 # 版本变化
 
+## 0.5.1
+
+### Patch Changes
+
+- Support environment proxies and Windows System Proxy for example VRM model downloads:
+  
+  - **Automatic proxy detection (`proxy-fetch.ts`)**: Example VRM downloads in both `starlite-bridge` (Antigravity / Codex) and the DSH plugin now automatically honor `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables—and fall back to the Windows System Proxy (`HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`, unified or per-protocol with `ProxyOverride`) when no environment proxy is configured—without requiring `--use-env-proxy` or routing loopback Hub traffic through proxies.
+  - **HTTP/HTTPS CONNECT & SOCKS5 with strict security invariants**: Zero-dependency Node transport supporting HTTP/HTTPS `CONNECT` and SOCKS5 (`ATYP=0x03` remote domain resolution) tunnels while preserving `rejectUnauthorized: true` TLS verification, `credentials: "omit"`, pinned GitHub Release → `release-assets.githubusercontent.com` redirect allowlists, and SHA-256 verification. Falls back once to direct fetch only if the proxy itself cannot be reached.
+  - **Split connect/transfer timeouts**: Keep fast-fail connect (`10s`), TLS handshake (`15s`), and response header (`15s`) bounds while increasing the shared transfer timeout to `90s` so ~11 MiB VRM downloads over slower proxies do not abort near completion.
+
 ## 0.5.0
 
 ### Minor Changes

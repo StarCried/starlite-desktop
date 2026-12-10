@@ -1,6 +1,6 @@
 [package]
 name = "starlite-desktop"
-version = "0.5.0"
+version = "0.5.1"
 description = "StarLite Desktop: lightweight Windows VRM companion for AI Agents"
 authors = ["StarCried"]
 edition = "2021"
