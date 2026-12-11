@@ -45,6 +45,8 @@ let adjustmentListener: ((event: {payload: {modelId: string; adjustments: ModelA
 let uiListener: ((event:{payload:PetUiState})=>void)|undefined;
 let deepLinkListener: ((urls:string[])=>void) | undefined;
 let cursorListener: ((event:{payload:{x:number;y:number}})=>void)|undefined;
+let hubStateListener: ((event:{payload:Record<string,unknown>})=>void)|undefined;
+let hubRemovedListener: ((event:{payload:{sourceId:string;reason:"stopped"|"expired"}})=>void)|undefined;
 const INITIAL_URL = `starlite://connect?port=41234&token=${"a".repeat(43)}&instance=12345678-1234-4234-8234-123456789abc`;
 
 function changeVisibility(value: DocumentVisibilityState) {
@@ -88,6 +90,8 @@ beforeEach(() => {
     if (event === "model-adjustments-preview") adjustmentListener = listener;
     if (event === "pet-ui-state") uiListener = listener;
     if (event === "pet-cursor") cursorListener = listener;
+    if (event === "hub-state-event") hubStateListener = listener;
+    if (event === "hub-source-removed") hubRemovedListener = listener;
     return () => undefined;
   });
   native.getCurrent.mockResolvedValue([INITIAL_URL]);
@@ -115,6 +119,7 @@ afterEach(async () => {
   globalThis.dispatchEvent(new Event("pagehide"));
   await Promise.resolve(); await Promise.resolve();
   finishDeepLinks = undefined; finishTraySubscription = undefined; trayListener = undefined; settingsListener = undefined;deepLinkListener=undefined;
+  hubStateListener = undefined; hubRemovedListener = undefined;
   vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.resetAllMocks();
 });
 
@@ -649,5 +654,170 @@ describe("desktop hidden-window startup", () => {
     globalThis.dispatchEvent(new Event("pagehide"));
     vi.mocked(controller.resume).mockClear();
     changeVisibility("hidden"); changeVisibility("visible"); expect(controller.resume).not.toHaveBeenCalled();
+  });
+
+  it("returns StateAnimator to idle and clears the bubble when the last transient Hub source expires while a desktop Agent remains open", async () => {
+    vi.stubGlobal("innerWidth", 736);
+    vi.stubGlobal("innerHeight", 1444);
+    try {
+      let publishMask: Parameters<WidgetController["observeInteractionMask"]>[0];
+      vi.mocked(controller.observeInteractionMask).mockImplementation(listener => { publishMask = listener; });
+      const animatedSettings = structuredClone(settings);
+      animatedSettings.models[0]!.animations.push(
+        { name: "Work", durationMs: 1_200 },
+        { name: "Click", durationMs: 900 },
+      );
+      animatedSettings.models[0]!.mappings.working = "Work";
+      animatedSettings.models[0]!.mappings.click = ["Click"];
+      controller.getAnimations = () => animatedSettings.models[0]!.animations;
+      vi.mocked(controller.playAnimation).mockResolvedValue("completed");
+      native.getCurrent.mockResolvedValue([]);
+      native.invoke.mockImplementation(async command =>
+        command === "get_settings" || command === "prepare_model"
+          ? structuredClone(animatedSettings)
+          : command === "get_initial_connection"
+            ? null
+            : command === "get_pet_ui_state"
+              ? { paused: false, visible: true, clickThrough: false }
+              : command === "hub_desktop_agents"
+                ? [{ agent: "antigravity", name: "Antigravity", canFocus: true }]
+                : undefined,
+      );
+
+      const ready = startPet();
+      await vi.waitFor(() => expect(finishDeepLinks).toBeDefined());
+      finishDeepLinks!();
+      await vi.waitFor(() => expect(finishTraySubscription).toBeDefined());
+      finishTraySubscription!();
+      await ready;
+
+      const sourceId = "12345678-1234-4234-8234-123456789ad1";
+      hubStateListener!({
+        payload: {
+          sourceId,
+          agent: "antigravity",
+          name: "Antigravity",
+          persistent: false,
+          canFocus: true,
+          state: "working",
+          activity: "editing",
+          emittedAt: 1_000,
+        },
+      });
+      await vi.waitFor(() =>
+        expect(controller.playAnimation).toHaveBeenCalledWith("Work", { mode: "once", restart: true }),
+      );
+      const bubble = document.querySelector<HTMLOutputElement>("#bubble")!;
+      expect(bubble.hidden).toBe(false);
+
+      // Publish silhouette coverage so clicks hit the model.
+      publishMask!({
+        width: 1,
+        height: 1,
+        left: 200,
+        top: 500,
+        displayWidth: 200,
+        displayHeight: 300,
+        viewportWidth: 736,
+        viewportHeight: 1444,
+        bits: new Uint8Array([1]),
+      });
+
+      // Transient source expires while Antigravity Desktop stays open (desktopAgentCount = 1, activeCount = 0).
+      hubRemovedListener!({ payload: { sourceId, reason: "expired" } });
+      expect(bubble.hidden).toBe(true);
+
+      // Clicking while idle must trigger the click animation (previously blocked by stale working state).
+      vi.mocked(controller.playAnimation).mockClear();
+      const host = document.getElementById("model")!;
+      host.setPointerCapture = vi.fn();
+      host.hasPointerCapture = () => true;
+      host.releasePointerCapture = vi.fn();
+      host.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 250, clientY: 600, screenX: 250, screenY: 600 }));
+      host.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 1, clientX: 250, clientY: 600, screenX: 250, screenY: 600 }));
+      await vi.advanceTimersByTimeAsync(400);
+      await vi.waitFor(() =>
+        expect(controller.playAnimation).toHaveBeenCalledWith("Click", { mode: "once", restart: true }),
+      );
+
+      // Starting a new working turn must trigger Work again (previously skipped because #state stayed "working").
+      vi.mocked(controller.playAnimation).mockClear();
+      hubStateListener!({
+        payload: {
+          sourceId: "12345678-1234-4234-8234-123456789ad2",
+          agent: "antigravity",
+          name: "Antigravity",
+          persistent: false,
+          canFocus: true,
+          state: "working",
+          activity: "command",
+          emittedAt: 2_000,
+        },
+      });
+      await vi.waitFor(() =>
+        expect(controller.playAnimation).toHaveBeenCalledWith("Work", { mode: "once", restart: true }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("unblocks a hung native geometry call after timeout and retries a transient empty hit mask", async () => {
+    vi.stubGlobal("innerWidth", 736);
+    vi.stubGlobal("innerHeight", 1444);
+    try {
+      let publishMask: Parameters<WidgetController["observeInteractionMask"]>[0];
+      vi.mocked(controller.observeInteractionMask).mockImplementation(listener => { publishMask = listener; });
+      const ready = startPet();
+      await vi.waitFor(() => expect(show).toHaveBeenCalledOnce());
+      finishDeepLinks!();
+      await vi.waitFor(() => expect(finishTraySubscription).toBeDefined());
+      finishTraySubscription!();
+      await ready;
+
+      // Transient empty mask while visible & running schedules a bounded refresh retry.
+      vi.mocked(controller.refreshInteractionMask!).mockClear();
+      publishMask!(undefined);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(controller.refreshInteractionMask).toHaveBeenCalledOnce();
+
+      // A hung native menu-region call must time out instead of wedging geometryQueue forever.
+      const original = native.invoke.getMockImplementation()!;
+      let hungOnce = false;
+      native.invoke.mockImplementation(async (command, ...args) => {
+        if (command === "set_menu_interaction_region" && !hungOnce) {
+          hungOnce = true;
+          return await new Promise(() => {});
+        }
+        return original(command, ...args);
+      });
+      cursorListener!({ payload: { x: 300, y: 1000 } });
+      await vi.waitFor(() => expect(hungOnce).toBe(true));
+
+      publishMask!({
+        width: 1,
+        height: 1,
+        left: 200,
+        top: 500,
+        displayWidth: 200,
+        displayHeight: 300,
+        viewportWidth: 736,
+        viewportHeight: 1444,
+        bits: new Uint8Array([1]),
+      });
+      expect(
+        native.invoke.mock.calls.some(([command, arg]) => command === "set_model_hit_mask" && arg?.mask?.top === 500),
+      ).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      await vi.waitFor(() =>
+        expect(native.invoke).toHaveBeenCalledWith(
+          "set_model_hit_mask",
+          expect.objectContaining({ mask: expect.objectContaining({ top: 500 }) }),
+        ),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

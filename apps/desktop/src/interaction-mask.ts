@@ -2,12 +2,34 @@ import type { ModelHitMask } from "./vendor-types.js";
 
 export interface NativeHitMask extends Omit<ModelHitMask, "bits"> { bits: number[] }
 
+function sameMask(a: ModelHitMask, b: ModelHitMask): boolean {
+  if (
+    a.width !== b.width ||
+    a.height !== b.height ||
+    a.left !== b.left ||
+    a.top !== b.top ||
+    a.displayWidth !== b.displayWidth ||
+    a.displayHeight !== b.displayHeight ||
+    a.viewportWidth !== b.viewportWidth ||
+    a.viewportHeight !== b.viewportHeight ||
+    a.bits.length !== b.bits.length
+  ) {
+    return false;
+  }
+  for (let i = 0; i < a.bits.length; i += 1) {
+    if (a.bits[i] !== b.bits[i]) return false;
+  }
+  return true;
+}
+
 /** Coalesce frames without allowing a late native update to restore an old model. */
 export class InteractionMaskBridge {
   #mask: ModelHitMask | undefined;
   #pending: ModelHitMask | undefined;
   #hasPending = false;
   #sending = false;
+  #lastSent: ModelHitMask | null | undefined;
+  #revision = 0;
   readonly #waiters=new Set<()=>void>();
   constructor(
     readonly send: (mask: NativeHitMask | null) => Promise<unknown>,
@@ -15,6 +37,7 @@ export class InteractionMaskBridge {
   ) {}
   update(mask: ModelHitMask | undefined): void {
     this.#mask = mask;
+    if (!this.#sending && !this.#hasPending && this.#matchesLastSent(mask)) return;
     this.#pending = mask;
     this.#hasPending = true;
     void this.#flush();
@@ -35,9 +58,11 @@ export class InteractionMaskBridge {
   }
   /** Native viewport resizing clears its coverage while preserving an active drag. */
   invalidateForViewport(): void {
+    this.#revision += 1;
     this.#mask = undefined;
     this.#pending = undefined;
     this.#hasPending = false;
+    this.#lastSent = undefined;
   }
   hitTest(x: number, y: number): boolean {
     const mask = this.#mask;
@@ -48,6 +73,11 @@ export class InteractionMaskBridge {
     const pixel = Math.floor(v * mask.height) * mask.width + Math.floor(u * mask.width);
     return Boolean(mask.bits[pixel >> 3]! & (1 << (pixel & 7)));
   }
+  #matchesLastSent(mask: ModelHitMask | undefined): boolean {
+    if (this.#lastSent === undefined) return false;
+    if (mask === undefined) return this.#lastSent === null;
+    return this.#lastSent !== null && sameMask(this.#lastSent, mask);
+  }
   async #flush(): Promise<void> {
     if (this.#sending) return;
     this.#sending = true;
@@ -55,12 +85,18 @@ export class InteractionMaskBridge {
       while (this.#hasPending) {
         const mask = this.#pending;
         this.#hasPending = false;
-        await this.send(mask ? {...mask,bits:Array.from(mask.bits)} : null);
+        if (this.#matchesLastSent(mask)) continue;
+        const revision = this.#revision;
+        const snapshot = mask ? { ...mask, bits: new Uint8Array(mask.bits) } : null;
+        await this.send(snapshot ? { ...snapshot, bits: Array.from(snapshot.bits) } : null);
+        if (this.#revision === revision) this.#lastSent = snapshot;
       }
     } catch {
+      this.#revision += 1;
       this.#mask = undefined;
       this.#pending = undefined;
       this.#hasPending = false;
+      this.#lastSent = undefined;
       this.onFailure();
     } finally {
       this.#sending = false;

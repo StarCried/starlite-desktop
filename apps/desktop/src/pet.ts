@@ -35,6 +35,35 @@ export {renderBubble} from "./work-bubble.js";
 const OFFLINE_EXIT_MS = 60_000;
 const HUB_CLEAN_EXIT_MS = 5_000;
 const AGENT_LAUNCH_GRACE_MS = 30_000;
+const GEOMETRY_TASK_TIMEOUT_MS = 10_000;
+const MASK_RECOVERY_DELAY_MS = 500;
+const MAX_MASK_RECOVERY_ATTEMPTS = 3;
+
+function withTimeout<T>(operation: () => Promise<T>, timeoutMs: number): Promise<T> {
+  let task: Promise<T>;
+  try {
+    task = Promise.resolve(operation());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return new Promise<T>((resolve, reject) => {
+    timer = setTimeout(() => {
+      timer = undefined;
+      reject(new Error("native geometry operation timed out"));
+    }, timeoutMs);
+    task.then(
+      value => {
+        if (timer !== undefined) clearTimeout(timer);
+        resolve(value);
+      },
+      error => {
+        if (timer !== undefined) clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 export async function startPet(): Promise<void> {
   let closing = false;
@@ -103,9 +132,14 @@ export async function startPet(): Promise<void> {
   let temporaryScale:number|undefined;
   let temporaryPointer:boolean|undefined;
   let cancelClick=()=>{};
+  let maskRetryTimer:ReturnType<typeof setTimeout>|undefined;
+  let maskRetryAttempts=0;
+  const clearMaskRetry=()=>{
+    if(maskRetryTimer!==undefined){clearTimeout(maskRetryTimer);maskRetryTimer=undefined;}
+  };
   let geometryQueue:Promise<unknown>=Promise.resolve();
   const geometryTask=<T>(operation:()=>Promise<T>):Promise<T>=>{
-    const next=geometryQueue.catch(()=>{}).then(operation);
+    const next=geometryQueue.catch(()=>{}).then(()=>withTimeout(operation,GEOMETRY_TASK_TIMEOUT_MS));
     geometryQueue=next;return next;
   };
   const geometryInvoke=(command:string,args:Record<string,unknown>)=>geometryTask(()=>invoke(command,args));
@@ -248,7 +282,7 @@ export async function startPet(): Promise<void> {
       }
     }),
     ()=>{resetHostMotion=true;hostPosition.invalidate();interaction.invalidateForViewport();samplingOverlay.clear();regionPending=null;menuRegionPending=null;agentBarRegionPending=null;},
-    ()=>{visitorToolbar?.place(viewport.modelRect);agentBar?.place(viewport.modelRect,viewport.bubbleAnchor,innerWidth);updateRegion();updateMenuRegion();updateAgentBarRegion();void hostPosition.sync().catch(()=>{});},
+    ()=>{visitorToolbar?.place(viewport.modelRect);agentBar?.place(viewport.modelRect,viewport.bubbleAnchor,innerWidth);updateRegion();updateMenuRegion();updateAgentBarRegion();controller?.refreshInteractionMask?.();void hostPosition.sync().catch(()=>{});},
     ()=>{void window.hide();void invoke("open_settings");},
     bubble,updateRegion,
   );
@@ -359,8 +393,10 @@ export async function startPet(): Promise<void> {
     if ((!connected || !ui.visible) && controller?.inspecting) controller.resetCamera();
     if(paused&&presenter?.owner)void presenter.release("unavailable");
     animator?.setPaused(paused);
-    if (paused) controller?.pause();
-    else controller?.resume();
+    if (paused) {
+      clearMaskRetry();
+      controller?.pause();
+    } else controller?.resume();
     samplingOverlay.setEnabled(!paused&&!closing&&settings.preferences.performanceOverlay&&settings.preferences.environmentLightingEnabled!==false&&(settings.preferences.environmentLightingStrength??1)>0);
     environmentLighting.configure(controller,settings.preferences.environmentLightingEnabled!==false,settings.preferences.environmentLightingStrength??1,!paused&&connected&&!closing);
     if(document.visibilityState!=="visible")quickMenu?.close();
@@ -530,7 +566,7 @@ export async function startPet(): Promise<void> {
     quickMenu?.refresh();
     syncAgentBar();
     if (presenter?.busy) return;
-    if (selection.activeCount > 0) {
+    if (selection.activeCount > 0 || (connected && (sources?.desktopAgentCount ?? 0) > 0)) {
       animator?.apply(selection.snapshot);
       fees.stateChanged(selection.snapshot.state);
       syncWorkBubble();
@@ -539,6 +575,8 @@ export async function startPet(): Promise<void> {
 
   const remount = async () => {
     const generation = ++mountGeneration;
+    clearMaskRetry();
+    maskRetryAttempts = 0;
     modelRevision=undefined;syncControlReport();
     await presenter?.release("model-changed");
     if(generation!==mountGeneration||closing)return;
@@ -578,7 +616,31 @@ export async function startPet(): Promise<void> {
         // A frame drawn before the native resize still describes the old
         // viewport. Wait for fresh coverage instead of stretching that mask.
         if(viewport.pending || mask && (mask.viewportWidth!==innerWidth || mask.viewportHeight!==innerHeight))return;
-        interaction.update(mask);
+        if (mask) {
+          clearMaskRetry();
+          maskRetryAttempts = 0;
+          interaction.update(mask);
+          return;
+        }
+        interaction.update(undefined);
+        if (
+          !closing &&
+          mounted === controller &&
+          modelAvailable() &&
+          ui.visible &&
+          !pausedByTray &&
+          document.visibilityState === "visible" &&
+          maskRetryTimer === undefined &&
+          maskRetryAttempts < MAX_MASK_RECOVERY_ATTEMPTS
+        ) {
+          maskRetryAttempts += 1;
+          maskRetryTimer = setTimeout(() => {
+            maskRetryTimer = undefined;
+            if (!closing && mounted === controller && !viewport.pending && document.visibilityState === "visible") {
+              controller.refreshInteractionMask?.();
+            }
+          }, MASK_RECOVERY_DELAY_MS);
+        }
       });
       animator = new StateAnimator(mounted, model.mappings);
       if (latestSnapshot) animator.apply(latestSnapshot);
@@ -601,7 +663,7 @@ export async function startPet(): Promise<void> {
   };
   const closeQuickMenu=()=>{++menuOpenGeneration;quickMenu?.close();visitorToolbar?.clear();agentBar?.clear();cancelClick();syncMenuSurface();};
   globalThis.addEventListener("blur",closeQuickMenu);
-  globalThis.addEventListener("pagehide", () => { closing=true;stopForegroundWatch();presenter?.disconnect(); sources?.destroy(); environmentLighting.destroy(); samplingOverlay.destroy(); if(offlineTimer)clearTimeout(offlineTimer); connectLive=undefined; earlyUrls.clear(); removeDeepLinks?.(); ++mountGeneration; document.removeEventListener("visibilitychange",syncRendering); globalThis.removeEventListener("resize",syncWindowGeometry);globalThis.removeEventListener("blur",closeQuickMenu);host.removeEventListener("model-viewport-change",syncBubbleAnchor);host.removeEventListener("model-camera-change",syncBubbleAnchor); hostPosition.invalidate(); stopMovement(); cancelClick(); fees.cancel(); bubbleObserver.disconnect(); menuResize.disconnect();menuMutation.disconnect();quickMenu?.destroy();visitorToolbar?.destroy();agentBar?.destroy();void geometryInvoke("set_menu_interaction_region",{region:null});void geometryInvoke("set_agent_bar_interaction_region",{region:null});workBubble.clear(); connection?.stop(); animator?.disconnected(); slot.destroy(); interaction.update(undefined); void viewport.destroy(); }, {once:true});
+  globalThis.addEventListener("pagehide", () => { closing=true;clearMaskRetry();stopForegroundWatch();presenter?.disconnect(); sources?.destroy(); environmentLighting.destroy(); samplingOverlay.destroy(); if(offlineTimer)clearTimeout(offlineTimer); connectLive=undefined; earlyUrls.clear(); removeDeepLinks?.(); ++mountGeneration; document.removeEventListener("visibilitychange",syncRendering); globalThis.removeEventListener("resize",syncWindowGeometry);globalThis.removeEventListener("blur",closeQuickMenu);host.removeEventListener("model-viewport-change",syncBubbleAnchor);host.removeEventListener("model-camera-change",syncBubbleAnchor); hostPosition.invalidate(); stopMovement(); cancelClick(); fees.cancel(); bubbleObserver.disconnect(); menuResize.disconnect();menuMutation.disconnect();quickMenu?.destroy();visitorToolbar?.destroy();agentBar?.destroy();void geometryInvoke("set_menu_interaction_region",{region:null});void geometryInvoke("set_agent_bar_interaction_region",{region:null});workBubble.clear(); connection?.stop(); animator?.disconnected(); slot.destroy(); interaction.update(undefined); void viewport.destroy(); }, {once:true});
   let settingsRevision = 0;
   let preparing = true;
   await listen<{modelId: string; adjustments: ModelAdjustments}>("model-adjustments-preview", async ({payload}) => {
@@ -705,8 +767,10 @@ export async function startPet(): Promise<void> {
       if (controlChannel === "dsh") {
         controlChannel = undefined;
       }
+      const stayingOnline = sources.hubCount > 0 || sources.hasOtherDesktopAgents("dsh");
+      if (!stayingOnline) connected = false;
       sources.setDshConnected(false);
-      if (sources.hubCount === 0 && !sources.hasOtherDesktopAgents("dsh")) {
+      if (!stayingOnline) {
         beginOfflineCountdown();
       } else {
         fees.cancel();
@@ -721,8 +785,10 @@ export async function startPet(): Promise<void> {
       if (controlChannel === "dsh") {
         controlChannel = undefined;
       }
+      const stayingOnline = sources.hubCount > 0 || sources.hasOtherDesktopAgents("dsh");
+      if (!stayingOnline) connected = false;
       sources.setDshConnected(false);
-      if (sources.hubCount > 0 || sources.hasOtherDesktopAgents("dsh")) {
+      if (stayingOnline) {
         fees.cancel();
         syncRendering();
         return;

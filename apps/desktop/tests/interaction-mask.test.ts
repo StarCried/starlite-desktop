@@ -131,6 +131,50 @@ describe("model-only pointer interaction", () => {
     bridge.update(mask); await Promise.resolve();
     expect(failed).toHaveBeenCalledOnce(); expect(bridge.hitTest(35,25)).toBe(false);
   });
+  it("deduplicates identical frames and resends after viewport invalidation or mutated bits", async () => {
+    let finish!: () => void;
+    const send = vi.fn(() => new Promise<void>(resolve => { finish = resolve; }));
+    const bridge = new InteractionMaskBridge(send, vi.fn());
+    const mutableBits = new Uint8Array(mask.bits);
+    bridge.update({ ...mask, bits: mutableBits });
+    expect(send).toHaveBeenCalledTimes(1);
+    finish();
+    await bridge.ready();
+
+    // Identical frames while idle must not trigger redundant native IPC writes.
+    bridge.update({ ...mask, bits: new Uint8Array(mask.bits) });
+    await bridge.ready();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    // Mutating the caller's bit buffer after send must not corrupt the dedup snapshot.
+    mutableBits[0] = 0b11111111;
+    bridge.update({ ...mask, bits: new Uint8Array(mutableBits) });
+    expect(send).toHaveBeenCalledTimes(2);
+    finish();
+    await bridge.ready();
+
+    // Clearing to null sends once and deduplicates repeated empty frames.
+    bridge.update(undefined);
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(send).toHaveBeenLastCalledWith(null);
+    finish();
+    await bridge.ready();
+    bridge.update(undefined);
+    await bridge.ready();
+    expect(send).toHaveBeenCalledTimes(3);
+
+    // Viewport rebase invalidation clears native state even while a frame is in flight,
+    // so an identical follow-up mask MUST be resent.
+    bridge.update(mask);
+    expect(send).toHaveBeenCalledTimes(4);
+    bridge.invalidateForViewport();
+    finish();
+    await bridge.ready();
+    bridge.update(mask);
+    expect(send).toHaveBeenCalledTimes(5);
+    finish();
+    await bridge.ready();
+  });
   it("opens settings only when the context click hits the model silhouette", () => {
     const listeners=new Map<string,(event:MouseEvent)=>void>(),open=vi.fn();
     const element={addEventListener:(name:string,listener:(event:MouseEvent)=>void)=>listeners.set(name,listener)} as unknown as HTMLElement;

@@ -715,4 +715,58 @@ describe("MultiSourceAggregator & PetAgentBar", () => {
 
     aggregator.destroy();
   });
+
+  it("returns stale transient working Hub sources to idle without expiring persistent sources", () => {
+    const { clock, advance } = makeClock();
+    const aggregator = new MultiSourceAggregator(() => {}, clock);
+
+    aggregator.updateHubEvent({
+      sourceId: SRC_AG,
+      agent: "antigravity",
+      name: "Antigravity",
+      persistent: false,
+      canFocus: true,
+      state: "working",
+      activity: "command",
+      emittedAt: 10_000,
+    });
+    expect(aggregator.current().snapshot.state).toBe("working");
+
+    // Fresh transient activity renews the stale timeout.
+    advance(60_000);
+    expect(aggregator.current().snapshot.state).toBe("working");
+    aggregator.updateHubEvent({
+      sourceId: SRC_AG,
+      agent: "antigravity",
+      name: "Antigravity",
+      persistent: false,
+      canFocus: true,
+      state: "thinking",
+      activity: "thinking",
+      emittedAt: 70_000,
+    });
+    advance(119_999);
+    expect(aggregator.current().snapshot.state).toBe("thinking");
+
+    // After 120s of silence from a transient hook source, fall back to idle automatically.
+    advance(1);
+    expect(aggregator.current().snapshot.state).toBe("idle");
+    expect(aggregator.onlineAgents().find(a => a.id === "antigravity")?.working).toBe(false);
+
+    // Persistent sources keep their working state until explicitly updated or removed.
+    aggregator.updateHubEvent({
+      sourceId: SRC_CODEX,
+      agent: "codex",
+      name: "Codex",
+      persistent: true,
+      canFocus: true,
+      state: "working",
+      activity: "editing",
+      emittedAt: 190_000,
+    });
+    advance(180_000);
+    expect(aggregator.current().snapshot.state).toBe("working");
+
+    aggregator.destroy();
+  });
 });

@@ -9,6 +9,7 @@ import {
 
 const COMPLETED_LATCH_MS = 6_000;
 const ERROR_LATCH_MS = 8_000;
+const TRANSIENT_ACTIVE_STALE_MS = 120_000;
 
 const STATE_PRIORITY: Record<PetState, number> = {
   idle: 0,
@@ -286,7 +287,9 @@ export class MultiSourceAggregator {
         ? now + COMPLETED_LATCH_MS
         : event.state === "error"
           ? now + ERROR_LATCH_MS
-          : undefined;
+          : !event.persistent && isWorkingState(event.state)
+            ? now + TRANSIENT_ACTIVE_STALE_MS
+            : undefined;
     const remoteHost = event.remoteHost ?? existing?.remoteHost;
     this.#hub.set(event.sourceId, {
       sourceId: event.sourceId,
