@@ -49,7 +49,13 @@ impl HitMask {
     }
 
     fn contains(&self, x: f64, y: f64, physical_width: u32, physical_height: u32) -> bool {
-        if physical_width == 0 || physical_height == 0 || !x.is_finite() || !y.is_finite() {
+        if self.width == 0
+            || self.height == 0
+            || physical_width == 0
+            || physical_height == 0
+            || !x.is_finite()
+            || !y.is_finite()
+        {
             return false;
         }
         let x =
@@ -59,15 +65,22 @@ impl HitMask {
         if !(0.0..1.0).contains(&x) || !(0.0..1.0).contains(&y) {
             return false;
         }
-        let pixel =
-            (y * self.height as f64) as usize * self.width + (x * self.width as f64) as usize;
-        self.bits[pixel >> 3] & (1 << (pixel & 7)) != 0
+        let col = ((x * self.width as f64) as usize).min(self.width - 1);
+        let row = ((y * self.height as f64) as usize).min(self.height - 1);
+        let pixel = row * self.width + col;
+        self.bits
+            .get(pixel >> 3)
+            .is_some_and(|byte| byte & (1 << (pixel & 7)) != 0)
     }
 
     fn visible_bounds(&self) -> Option<EnvironmentBounds> {
         let (mut left, mut top, mut right, mut bottom) = (self.width, self.height, 0, 0);
-        for pixel in 0..self.width * self.height {
-            if self.bits[pixel >> 3] & (1 << (pixel & 7)) != 0 {
+        for pixel in 0..self.width.saturating_mul(self.height) {
+            if self
+                .bits
+                .get(pixel >> 3)
+                .is_some_and(|byte| byte & (1 << (pixel & 7)) != 0)
+            {
                 let (x, y) = (pixel % self.width, pixel / self.width);
                 left = left.min(x);
                 top = top.min(y);
@@ -434,11 +447,84 @@ impl PointerLatch {
     }
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct CursorPoint {
     x: f64,
     y: f64,
+}
+
+impl CursorPoint {
+    fn same_as(&self, other: &Self) -> bool {
+        (self.x - other.x).abs() < 0.1 && (self.y - other.y).abs() < 0.1
+    }
+}
+
+#[cfg(any(windows, test))]
+const GAZE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(32);
+
+#[cfg(any(windows, test))]
+const IGNORE_RESYNC_INTERVAL: std::time::Duration = std::time::Duration::from_secs(2);
+
+#[cfg(any(windows, test))]
+struct IgnoreSync {
+    applied: Option<bool>,
+    last_applied: std::time::Instant,
+}
+
+#[cfg(any(windows, test))]
+impl IgnoreSync {
+    fn new(initial: bool, now: std::time::Instant) -> Self {
+        Self {
+            applied: Some(initial),
+            last_applied: now,
+        }
+    }
+
+    fn invalidate(&mut self) {
+        self.applied = None;
+    }
+
+    fn should_apply(&self, desired: bool, now: std::time::Instant) -> bool {
+        self.applied != Some(desired)
+            || now.saturating_duration_since(self.last_applied) >= IGNORE_RESYNC_INTERVAL
+    }
+
+    fn record_applied(&mut self, applied: bool, now: std::time::Instant) {
+        self.applied = Some(applied);
+        self.last_applied = now;
+    }
+}
+
+#[cfg(any(windows, test))]
+fn compute_gaze_point(
+    x: f64,
+    y: f64,
+    physical_width: u32,
+    physical_height: u32,
+    mask_viewport: Option<(f64, f64)>,
+    scale_factor: Option<f64>,
+) -> Option<CursorPoint> {
+    if physical_width == 0 || physical_height == 0 || !x.is_finite() || !y.is_finite() {
+        return None;
+    }
+    let (gx, gy) = if let Some((viewport_width, viewport_height)) = mask_viewport {
+        if !viewport_width.is_finite()
+            || !viewport_height.is_finite()
+            || viewport_width <= 0.0
+            || viewport_height <= 0.0
+        {
+            return None;
+        }
+        (
+            x * viewport_width / f64::from(physical_width),
+            y * viewport_height / f64::from(physical_height),
+        )
+    } else {
+        let scale = scale_factor.filter(|s| s.is_finite() && *s > 0.0)?;
+        (x / scale, y / scale)
+    };
+    (gx.is_finite() && gy.is_finite()).then_some(CursorPoint { x: gx, y: gy })
 }
 
 #[cfg(windows)]
@@ -469,9 +555,13 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     {
         let app = app.clone();
         std::thread::spawn(move || {
-            let mut ignored = true;
+            let start = std::time::Instant::now();
+            let mut ignore_sync = IgnoreSync::new(true, start);
             let mut latch = PointerLatch::default();
-            let mut last_gaze = std::time::Instant::now();
+            let mut last_gaze = start
+                .checked_sub(GAZE_INTERVAL)
+                .unwrap_or(start);
+            let mut last_emitted_gaze: Option<CursorPoint> = None;
             loop {
                 let Some(window) = app.get_webview_window("main") else {
                     break;
@@ -479,6 +569,8 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                 if !window.is_visible().unwrap_or(false) {
                     latch.down = model_button_down();
                     latch.on_model = false;
+                    ignore_sync.invalidate();
+                    last_emitted_gaze = None;
                     std::thread::sleep(std::time::Duration::from_millis(100));
                     continue;
                 }
@@ -490,37 +582,60 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                     let x = cursor.x - f64::from(origin.x);
                     let y = cursor.y - f64::from(origin.y);
                     let state = app.state::<HitTestState>();
-                    let coverage = state.mask.lock().ok().map(|mask| {
+                    let mask_sample = state.mask.lock().ok().map(|mask| {
                         let hit = mask
                             .as_ref()
                             .is_some_and(|m| m.contains(x, y, size.width, size.height));
-                        let gaze = mask
+                        let viewport = mask
                             .as_ref()
-                            .filter(|_| size.width > 0 && size.height > 0)
-                            .map(|mask| CursorPoint {
-                                x: x * mask.viewport_width / f64::from(size.width),
-                                y: y * mask.viewport_height / f64::from(size.height),
-                            });
-                        (hit, gaze)
+                            .map(|m| (m.viewport_width, m.viewport_height));
+                        (hit, viewport)
                     });
                     // Never dispatch window/IPC work while holding the mask mutex.
-                    if let Some((hit, gaze)) = coverage {
+                    if let Some((hit, mask_viewport)) = mask_sample {
                         let hit = hit || state.controls_contain(x, y, size.width, size.height);
                         let force = app.state::<crate::tray::UiState>().click_through();
                         let down = model_button_down();
                         let active_drag = state.drag.lock().is_ok_and(|drag| drag.is_some());
                         let ignore =
                             latch.ignore(hit, down, force) && !(active_drag && down && !force);
-                        if ignore != ignored && window.set_ignore_cursor_events(ignore).is_ok() {
-                            ignored = ignore;
+                        let now = std::time::Instant::now();
+                        if ignore_sync.should_apply(ignore, now)
+                            && window.set_ignore_cursor_events(ignore).is_ok()
+                        {
+                            ignore_sync.record_applied(ignore, now);
                         }
-                        if last_gaze.elapsed().as_millis() >= 32 {
-                            if let Some(point) = gaze {
-                                let _ = window.emit("pet-cursor", point);
+                        if now.saturating_duration_since(last_gaze) >= GAZE_INTERVAL {
+                            // Keep gaze/hover tracking alive via DPI scale factor even if the
+                            // alpha mask is temporarily cleared during viewport transitions.
+                            let scale_factor = if mask_viewport.is_none() {
+                                window.scale_factor().ok()
+                            } else {
+                                None
+                            };
+                            if let Some(point) = compute_gaze_point(
+                                x,
+                                y,
+                                size.width,
+                                size.height,
+                                mask_viewport,
+                                scale_factor,
+                            ) {
+                                if !last_emitted_gaze.is_some_and(|prev| prev.same_as(&point))
+                                    && window.emit("pet-cursor", point).is_ok()
+                                {
+                                    last_emitted_gaze = Some(point);
+                                    last_gaze = now;
+                                }
                             }
-                            last_gaze = std::time::Instant::now();
                         }
-                    };
+                    }
+                } else {
+                    // Cursor/window queries fail on lock screens or secure desktops; force a
+                    // fresh hit-test style sync and gaze emit once desktop access returns.
+                    latch.on_model = false;
+                    ignore_sync.invalidate();
+                    last_emitted_gaze = None;
                 }
                 std::thread::sleep(std::time::Duration::from_millis(16));
             }
@@ -767,5 +882,51 @@ mod tests {
         assert!(p.ignore(true, true, true));
         assert!(p.ignore(true, true, false));
         assert!(!p.ignore(true, false, false));
+    }
+
+    #[test]
+    fn gaze_falls_back_to_scale_factor_when_mask_is_absent_and_deduplicates_stationary_points() {
+        let with_mask =
+            compute_gaze_point(300.0, 450.0, 600, 900, Some((400.0, 600.0)), Some(2.0)).unwrap();
+        assert_eq!(with_mask, CursorPoint { x: 200.0, y: 300.0 });
+
+        let without_mask = compute_gaze_point(300.0, 450.0, 600, 900, None, Some(1.5)).unwrap();
+        assert_eq!(
+            without_mask,
+            CursorPoint { x: 200.0, y: 300.0 }
+        );
+        assert!(without_mask.same_as(&CursorPoint { x: 200.05, y: 299.95 }));
+        assert!(!without_mask.same_as(&CursorPoint { x: 200.5, y: 300.0 }));
+
+        assert!(compute_gaze_point(300.0, 450.0, 0, 900, None, Some(1.5)).is_none());
+        assert!(compute_gaze_point(f64::NAN, 450.0, 600, 900, None, Some(1.5)).is_none());
+        assert!(compute_gaze_point(300.0, 450.0, 600, 900, None, Some(0.0)).is_none());
+        assert!(compute_gaze_point(300.0, 450.0, 600, 900, None, None).is_none());
+    }
+
+    #[test]
+    fn ignore_sync_reapplies_on_change_invalidation_and_periodic_interval() {
+        let start = std::time::Instant::now();
+        let mut sync = IgnoreSync::new(true, start);
+        assert!(!sync.should_apply(true, start));
+        assert!(sync.should_apply(false, start));
+        sync.record_applied(false, start);
+        assert!(!sync.should_apply(false, start + std::time::Duration::from_millis(500)));
+        assert!(sync.should_apply(false, start + IGNORE_RESYNC_INTERVAL));
+
+        sync.record_applied(false, start + IGNORE_RESYNC_INTERVAL);
+        sync.invalidate();
+        assert!(sync.should_apply(false, start + IGNORE_RESYNC_INTERVAL));
+    }
+
+    #[test]
+    fn contains_clamps_boundary_edges_and_survives_short_bit_buffers() {
+        let mut m = mask();
+        // Right/bottom fractional values just under 1.0 must never panic.
+        assert!(!m.contains(179.999_999_999, 119.999_999_999, 200, 200));
+        // Even an unvalidated truncated bit vector must fail closed instead of panicking.
+        m.bits.clear();
+        assert!(!m.contains(70.0, 50.0, 200, 200));
+        assert!(m.visible_bounds().is_none());
     }
 }
