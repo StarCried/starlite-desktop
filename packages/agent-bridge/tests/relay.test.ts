@@ -2,11 +2,11 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
-import { tmpdir } from "node:os";
+import { release, tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { createInterface } from "node:readline";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   StarLiteHubClient,
   StarLiteMcpHandler,
@@ -21,6 +21,12 @@ import {
   STARLITE_CHARACTER_SKILL_MD,
   STARLITE_PLUGIN_MANIFEST,
 } from "../src/index.js";
+
+// The test runner itself may be in WSL, even when the simulated host is Linux.
+vi.mock(import("node:os"), async importOriginal => ({
+  ...await importOriginal(),
+  release: vi.fn(() => "6.8.0-generic"),
+}));
 
 async function createTempSocketTarget(): Promise<{
   socketPath: string;
@@ -99,6 +105,9 @@ describe("remote Unix socket relay & SSH installer", () => {
     });
     expect(wslClient.isRemoteUnixTransport()).toBe(false);
     expect(wslClient.resolveHubSocket()).toBeUndefined();
+
+    vi.mocked(release).mockReturnValueOnce("6.6.87.2-microsoft-standard-WSL2");
+    expect(linuxClient.resolveHubSocket()).toBeUndefined();
   });
 
   it("tunnels hooks and MCP control requests over stdio NDJSON while blocking /v1/dsh/connect and oversized bodies", async () => {
