@@ -1,5 +1,14 @@
 # 版本变化
 
+## 0.5.2
+
+### Patch Changes
+
+- Keep a single companion when several agents start or reconnect at once. Bridges check for an active Hub before launching and pick up its new address after a restart.
+- Restore Web UI and session navigation on DSH 0.3 while retaining DSH 0.2 support.
+- Keep gaze tracking responsive during hit detection updates and recover from stalled window geometry updates.
+- Return to idle and clear the work bubble when the last temporary activity expires, even if the desktop agent stays open.
+
 ## 0.5.1
 
 ### Patch Changes
