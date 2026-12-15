@@ -558,9 +558,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
             let start = std::time::Instant::now();
             let mut ignore_sync = IgnoreSync::new(true, start);
             let mut latch = PointerLatch::default();
-            let mut last_gaze = start
-                .checked_sub(GAZE_INTERVAL)
-                .unwrap_or(start);
+            let mut last_gaze = start.checked_sub(GAZE_INTERVAL).unwrap_or(start);
             let mut last_emitted_gaze: Option<CursorPoint> = None;
             loop {
                 let Some(window) = app.get_webview_window("main") else {
@@ -586,9 +584,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                         let hit = mask
                             .as_ref()
                             .is_some_and(|m| m.contains(x, y, size.width, size.height));
-                        let viewport = mask
-                            .as_ref()
-                            .map(|m| (m.viewport_width, m.viewport_height));
+                        let viewport = mask.as_ref().map(|m| (m.viewport_width, m.viewport_height));
                         (hit, viewport)
                     });
                     // Never dispatch window/IPC work while holding the mask mutex.
@@ -891,11 +887,11 @@ mod tests {
         assert_eq!(with_mask, CursorPoint { x: 200.0, y: 300.0 });
 
         let without_mask = compute_gaze_point(300.0, 450.0, 600, 900, None, Some(1.5)).unwrap();
-        assert_eq!(
-            without_mask,
-            CursorPoint { x: 200.0, y: 300.0 }
-        );
-        assert!(without_mask.same_as(&CursorPoint { x: 200.05, y: 299.95 }));
+        assert_eq!(without_mask, CursorPoint { x: 200.0, y: 300.0 });
+        assert!(without_mask.same_as(&CursorPoint {
+            x: 200.05,
+            y: 299.95
+        }));
         assert!(!without_mask.same_as(&CursorPoint { x: 200.5, y: 300.0 }));
 
         assert!(compute_gaze_point(300.0, 450.0, 0, 900, None, Some(1.5)).is_none());
