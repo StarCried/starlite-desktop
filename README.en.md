@@ -4,6 +4,10 @@
 
 Bring your own VRM desktop companion to **DeepSeek Harness (DSH)**, **Codex**, and **Antigravity** (local and Remote SSH). StarLite quietly mirrors multi-agent progress through motions and bubbles, provides an overhead Agent switcher with hover previews and precise window focusing, and lets you answer ordinary DSH session questions directly from your desktop.
 
+| Follow task progress | Answer DSH in place | Let an agent take control |
+| :---: | :---: | :---: |
+| ![Weiguang changes pose and updates the bubble as a task goes from thinking to done](docs/images/work-progress.gif) | ![Selecting multiple answers, adding a note and submitting from the desktop](docs/images/answer-in-place.gif) | ![An agent cues a wave and a greeting from Weiguang](docs/images/agent-wave.gif) |
+
 **[Try a model in your browser](https://starcried.github.io/)** before installing. The blog demo uses Weiguang; live task updates, multi-agent window switching, and question bubbles require installing `starlite-desktop` below.
 
 [Latest release](https://github.com/StarCried/starlite-desktop/releases/latest). Requires **Windows 11 x64 and WebView2**. Supports **DSH** (official Windows desktop app, native Windows CLI/Web, and WSL2), **Codex** (MCP + Hooks), and **Antigravity** (MCP + Hooks + public-key Remote SSH)—individually or running side by side. [Changelog](packages/dsh-plugin/CHANGELOG.md) · [Local Agent & SSH setup](docs/agent-integration.en.md)

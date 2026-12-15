@@ -4,6 +4,10 @@
 
 把自己的 VRM 桌面角色带到 **DeepSeek Harness (DSH)**、**Codex** 与 **Antigravity**（含本机与 Remote SSH）：安静待机，用动作和气泡同步多 Agent 工作状态，支持头顶切换器悬停预览与精准切窗，也能直接在气泡里回答 DSH 会话的选择题。
 
+| 跟随任务进度 | 在气泡里回答 DSH | 让 Agent 控制角色 |
+| :---: | :---: | :---: |
+| ![微光从思考切换到任务完成，动作和气泡一起更新](docs/images/work-progress.gif) | ![在桌面勾选多个答案，补充文字并提交](docs/images/answer-in-place.gif) | ![Agent 让微光挥手并说出问候语](docs/images/agent-wave.gif) |
+
 **[先看模型效果](https://starcried.github.io/)**：无需安装，用桌面浏览器体验博客中的微光；DSH、Codex 与 Antigravity 的工作状态同步、多窗口切窗与问答气泡需按下方方式安装。
 
 [最新正式版](https://github.com/StarCried/starlite-desktop/releases/latest)，需要 **Windows 11 x64 + WebView2**。原生支持 **DSH**（官方 Windows 桌面版、Windows 原生 CLI/Web、WSL2）、**Codex**（MCP + Hooks）与 **Antigravity**（MCP + Hooks + 公钥免密 Remote SSH），可单独安装，也可多 Agent 并行协作。[版本变化](packages/dsh-plugin/CHANGELOG.md) · [本地 Agent 与 SSH 接入指南](docs/agent-integration.md)
