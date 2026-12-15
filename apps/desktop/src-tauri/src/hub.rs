@@ -279,20 +279,59 @@ pub struct AgentIconAsset {
     pub light_url: String,
 }
 
-#[derive(Default)]
 pub struct HubState {
+    descriptor_path: PathBuf,
+    // Keep the Windows handle for the lifetime of the app, including shutdown.
+    _owner: std::fs::File,
     server: Mutex<Option<Arc<HubServer>>>,
     icons: Mutex<HashMap<String, AgentIconAsset>>,
 }
 
 impl HubState {
-    pub fn start(&self, app: &AppHandle) -> Result<(), String> {
-        let descriptor_path = resolve_hub_descriptor_path(app)?;
-        let emitter: Arc<dyn HubEmitter> = Arc::new(TauriEmitter(app.clone()));
-        let server = HubServer::start(Some(descriptor_path), emitter)?;
-        if let Ok(mut slot) = self.server.lock() {
-            *slot = Some(server);
+    pub fn claim(app: &AppHandle) -> Result<Option<Self>, String> {
+        let path = resolve_hub_descriptor_path(app)?;
+        Self::claim_path(path).map_err(|_| "cannot reserve the local StarLite Hub".into())
+    }
+
+    fn claim_path(descriptor_path: PathBuf) -> std::io::Result<Option<Self>> {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Foundation::ERROR_SHARING_VIOLATION;
+
+        if let Some(parent) = descriptor_path.parent() {
+            std::fs::create_dir_all(parent)?;
         }
+        // hub.json is replaced atomically. Lock a stable sibling instead. A
+        // crash releases the handle, so a leftover empty file is harmless.
+        let mut lock_path = descriptor_path.as_os_str().to_os_string();
+        lock_path.push(".lock");
+        let owner = match std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .share_mode(0)
+            .open(lock_path)
+        {
+            Ok(file) => file,
+            Err(error) if error.raw_os_error() == Some(ERROR_SHARING_VIOLATION as i32) => {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        };
+        Ok(Some(Self {
+            descriptor_path,
+            _owner: owner,
+            server: Mutex::default(),
+            icons: Mutex::default(),
+        }))
+    }
+
+    pub fn start(&self, app: &AppHandle) -> Result<(), String> {
+        let mut slot = self.server.lock().map_err(|_| "hub state unavailable")?;
+        let emitter: Arc<dyn HubEmitter> = Arc::new(TauriEmitter(app.clone()));
+        *slot = Some(HubServer::start(
+            Some(self.descriptor_path.clone()),
+            emitter,
+        )?);
         Ok(())
     }
 
@@ -331,10 +370,6 @@ impl HubServer {
             pid: std::process::id(),
             started_at,
         };
-        if let Some(path) = &descriptor_path {
-            write_descriptor(path, &descriptor)?;
-        }
-
         let scan_desktop = descriptor_path.is_some();
         let initial_desktop_agents = if scan_desktop {
             detect_running_desktop_agents()
@@ -363,10 +398,20 @@ impl HubServer {
             .map_err(|_| "failed to spawn hub listener")?;
 
         let watchdog_server = Arc::clone(&server);
-        thread::Builder::new()
+        if thread::Builder::new()
             .name("starlite-hub-watchdog".into())
             .spawn(move || watchdog_loop(watchdog_server))
-            .map_err(|_| "failed to spawn hub watchdog")?;
+            .is_err()
+        {
+            server.stop();
+            return Err("failed to spawn hub watchdog".into());
+        }
+        if let Some(path) = &server.descriptor_path {
+            if let Err(error) = write_descriptor(path, &descriptor) {
+                server.stop();
+                return Err(error);
+            }
+        }
 
         Ok(server)
     }
@@ -383,7 +428,17 @@ impl HubServer {
             self.emitter.emit_json("hub-control-frame", frame);
         }
         if let Some(path) = &self.descriptor_path {
-            let _ = std::fs::remove_file(path);
+            let owns_descriptor = std::fs::read(path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<HubRuntimeDescriptor>(&bytes).ok())
+                .is_some_and(|entry| {
+                    entry.pid == std::process::id()
+                        && entry.port == self.port
+                        && entry.token == self.token
+                });
+            if owns_descriptor {
+                let _ = std::fs::remove_file(path);
+            }
         }
         // Wake non-blocking accept loop promptly if needed.
         let _ = TcpStream::connect_timeout(
@@ -3496,6 +3551,27 @@ mod tests {
             .and_then(|s| s.parse::<u16>().ok())
             .unwrap_or(0);
         (status, rest.to_owned())
+    }
+
+    #[test]
+    fn hub_excludes_duplicate_owners_before_publication_and_reopens_after_exit() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hub.json");
+        let owner = HubState::claim_path(path.clone()).unwrap().unwrap();
+        assert!(!path.exists());
+        assert!(HubState::claim_path(path.clone()).unwrap().is_none());
+        let server =
+            HubServer::start(Some(path.clone()), Arc::new(RecordingEmitter::default())).unwrap();
+        assert!(HubState::claim_path(path.clone()).unwrap().is_none());
+        let mut replacement: HubRuntimeDescriptor =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        replacement.token = generate_token();
+        write_descriptor(&path, &replacement).unwrap();
+        server.stop();
+        assert!(path.exists(), "must not delete another owner's descriptor");
+        assert!(HubState::claim_path(path.clone()).unwrap().is_none());
+        drop(owner);
+        assert!(HubState::claim_path(path).unwrap().is_some());
     }
 
     #[test]

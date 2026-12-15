@@ -21,8 +21,7 @@ afterEach(async () => {
   }
 });
 
-async function startMockHub() {
-  const token = "a".repeat(43);
+async function startMockHub(token = "a".repeat(43)) {
   const requests: Array<{ method: string; path: string; body: Record<string, unknown> | undefined }> = [];
   const server = createServer((req, res) => {
     if (req.headers.authorization !== `Bearer ${token}`) {
@@ -79,9 +78,9 @@ async function startMockHub() {
     await rm(dir, { recursive: true, force: true });
   });
 
-  const writeDescriptor = async () => {
+  const writeDescriptor = async (path = hubFile) => {
     await writeFile(
-      hubFile,
+      path,
       JSON.stringify({
         protocolVersion: 1,
         port: address.port,
@@ -96,6 +95,49 @@ async function startMockHub() {
 }
 
 describe("agent-bridge MCP stdio and lazy launch", () => {
+  it("reuses a Hub published while the executable was being prepared", async () => {
+    const hub = await startMockHub();
+    const spawnDesktop = vi.fn(async () => {});
+    const client = new StarLiteHubClient({
+      hubFile: hub.hubFile,
+      prepareExecutable: async () => {
+        await hub.writeDescriptor();
+        return "starlite-desktop.exe";
+      },
+      spawnDesktop,
+    });
+    expect((await client.ensureRunning({ autoLaunch: true }))?.port).toBe(hub.port);
+    expect(spawnDesktop).not.toHaveBeenCalled();
+  });
+
+  it("rechecks a transient health failure before spawning", async () => {
+    const hub = await startMockHub();
+    await hub.writeDescriptor();
+    const spawnDesktop = vi.fn(async () => {});
+    const client = new StarLiteHubClient({
+      hubFile: hub.hubFile,
+      prepareExecutable: async () => "starlite-desktop.exe",
+      spawnDesktop,
+      fetch: vi.fn(fetch).mockRejectedValueOnce(new Error("timeout")),
+    });
+    expect((await client.ensureRunning({ autoLaunch: true }))?.port).toBe(hub.port);
+    expect(spawnDesktop).not.toHaveBeenCalled();
+  });
+
+  it("sends heartbeats to the new Hub even if the old one still responds", async () => {
+    const old = await startMockHub();
+    const current = await startMockHub("b".repeat(43));
+    await old.writeDescriptor();
+    const client = new StarLiteHubClient({ hubFile: old.hubFile });
+    expect((await client.discover())?.port).toBe(old.port);
+    await writeFile(old.hubFile, "{}");
+    expect((await client.discover())?.port).toBe(old.port);
+    await current.writeDescriptor(old.hubFile);
+    expect(await client.heartbeat("test-source")).toBe(true);
+    expect(current.requests[0]?.path).toBe("/v1/source/heartbeat");
+    expect(old.requests).toHaveLength(0);
+  });
+
   it("lazy-spawns desktop on startup, serves MCP tools over stdio, and unregisters on EOF", async () => {
     const hub = await startMockHub();
     const fakeExe = join(hub.hubFile, "..", "starlite.exe");

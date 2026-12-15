@@ -27,6 +27,9 @@
   changes or call historical manual checks a fresh full validation.
 - Keep commits focused. Automatically commit after completing a self-contained task or feature (and passing focused checks); if user changes are present in the worktree, confirm with the user before committing them. Pushing still requires explicit authorization.
 - Verify passive Agent work bubbles with host lifecycle events. A successful MCP character performance exercises only explicit control. Generate Codex setup from `starlite-bridge snippet codex`.
+- Keep Tauri single-instance first for deep-link forwarding. A missing Windows
+  target window can let a second process continue. Reserve the Hub before
+  creating WebViews, and never use a failed health probe as proof of ownership.
 - DSH 0.3 scopes browser handoff to the active WebServer. Keep the runtime and
   official Host checks on the same web-entry resolver. The token provider owns
   login, and the PTC registry owns the nested tool events.

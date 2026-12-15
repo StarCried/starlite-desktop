@@ -225,6 +225,20 @@ pub fn run() {
                 }
             },
         ))
+        // Single-instance forwards deep links. Its Windows fallback can still
+        // reach here if the existing process has no IPC window.
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("hub-owner")
+                .setup(|app, _| {
+                    let Some(owner) = hub::HubState::claim(app)? else {
+                        app.cleanup_before_exit();
+                        std::process::exit(0);
+                    };
+                    app.manage(owner);
+                    Ok(())
+                })
+                .build(),
+        )
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(
@@ -238,7 +252,6 @@ pub fn run() {
         .manage(session_stage::SessionStageState::default())
         .manage(settings::SettingsWriteState::default())
         .manage(environment::EnvironmentSamplingState::default())
-        .manage(hub::HubState::default())
         .invoke_handler(tauri::generate_handler![
             get_ui_locale,
             get_settings,
@@ -294,7 +307,7 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("settings") {
                 let _ = window.set_title(locale::text("StarLite 设置", "StarLite Settings"));
             }
-            let _ = app.state::<hub::HubState>().start(app.handle());
+            app.state::<hub::HubState>().start(app.handle())?;
             tray::setup(app)?;
             hit_test::setup(app.handle())?;
             if !startup::is_background_launch(std::env::args_os()) {

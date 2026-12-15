@@ -46,7 +46,8 @@ type HubEndpoint =
 export class StarLiteHubClient {
   readonly #options: HubClientOptions;
   readonly #fetch: typeof fetch;
-  #cached: HubEndpoint | undefined;
+  #cached: HubRuntimeDescriptor | undefined;
+  #wslLocalAppData: Promise<string | undefined> | undefined;
 
   constructor(options: HubClientOptions = {}) {
     this.#options = options;
@@ -79,24 +80,29 @@ export class StarLiteHubClient {
     return Boolean(this.resolveHubSocket());
   }
 
+  async #localAppData(): Promise<string | undefined> {
+    const env = this.#options.env ?? process.env;
+    const platform = this.#options.platform ?? process.platform;
+    if (platform === "win32") return env.LOCALAPPDATA?.trim();
+    if (platform !== "linux" || !isWslEnvironment(env)) return undefined;
+
+    // Re-read hub.json on each discovery without running PowerShell and wslpath each time.
+    this.#wslLocalAppData ??= readWindowsLocalAppData()
+      .then(path => (path ? wslPathUnix(path) : undefined))
+      .catch(() => undefined);
+    const dir = await this.#wslLocalAppData;
+    if (!dir) this.#wslLocalAppData = undefined;
+    return dir;
+  }
+
   async resolveHubFile(): Promise<string | undefined> {
     const env = this.#options.env ?? process.env;
     if (this.#options.hubFile) return this.#options.hubFile;
     if (env.STARLITE_HUB_FILE?.trim()) return env.STARLITE_HUB_FILE.trim();
 
-    const platform = this.#options.platform ?? process.platform;
-    if (platform === "win32") {
-      const localAppData = env.LOCALAPPDATA?.trim();
-      if (!localAppData) return undefined;
-      return win32.join(localAppData, DEFAULT_APP_ID, "hub.json");
-    }
-    if (platform === "linux" && isWslEnvironment(env)) {
-      const windowsLocal = await readWindowsLocalAppData().catch(() => undefined);
-      if (!windowsLocal) return undefined;
-      const wslLocal = await wslPathUnix(windowsLocal).catch(() => undefined);
-      return wslLocal ? posix.join(wslLocal, DEFAULT_APP_ID, "hub.json") : undefined;
-    }
-    return undefined;
+    const baseDir = await this.#localAppData();
+    const join = (this.#options.platform ?? process.platform) === "win32" ? win32.join : posix.join;
+    return baseDir ? join(baseDir, DEFAULT_APP_ID, "hub.json") : undefined;
   }
 
   async resolveExecutable(): Promise<string | undefined> {
@@ -110,14 +116,7 @@ export class StarLiteHubClient {
     }
 
     const platform = this.#options.platform ?? process.platform;
-    const baseDir =
-      platform === "win32"
-        ? env.LOCALAPPDATA?.trim()
-        : platform === "linux" && isWslEnvironment(env)
-          ? await readWindowsLocalAppData()
-              .then(p => (p ? wslPathUnix(p) : undefined))
-              .catch(() => undefined)
-          : undefined;
+    const baseDir = await this.#localAppData();
     if (!baseDir) return undefined;
 
     const join = platform === "win32" ? win32.join : posix.join;
@@ -158,41 +157,34 @@ export class StarLiteHubClient {
   }
 
   async #discoverEndpoint(): Promise<HubEndpoint | undefined> {
-    if (this.#cached && (await this.#checkEndpointHealth(this.#cached))) {
-      return this.#cached;
-    }
-    this.#cached = undefined;
-
     const env = this.#options.env ?? process.env;
     const explicitSocket =
       this.#options.socketPath?.trim() || env.STARLITE_HUB_SOCKET?.trim() || undefined;
     const explicitHubFile =
       this.#options.hubFile?.trim() || env.STARLITE_HUB_FILE?.trim() || undefined;
 
-    if (explicitSocket && !explicitHubFile) {
-      if (await this.#checkSocketHealth(explicitSocket)) {
-        const endpoint: HubEndpoint = { kind: "unix", socketPath: explicitSocket };
-        this.#cached = endpoint;
-        return endpoint;
-      }
-      return undefined;
-    }
-
-    const file = await this.resolveHubFile();
+    const file = explicitSocket && !explicitHubFile ? undefined : await this.resolveHubFile();
     if (file) {
       const descriptor = await readHubDescriptor(file);
       if (descriptor && (await this.checkHealth(descriptor))) {
-        const endpoint: HubEndpoint = { kind: "tcp", descriptor };
-        this.#cached = endpoint;
-        return endpoint;
+        this.#cached = descriptor;
+        return { kind: "tcp", descriptor };
       }
+      // During handover the old Hub can stay healthy. Only use it as a fallback.
+      const cached = this.#cached;
+      if (
+        cached &&
+        (!descriptor || cached.port !== descriptor.port || cached.token !== descriptor.token) &&
+        (await this.checkHealth(cached))
+      ) {
+        return { kind: "tcp", descriptor: cached };
+      }
+      this.#cached = undefined;
     }
 
     const socketPath = this.resolveHubSocket();
     if (socketPath && (await this.#checkSocketHealth(socketPath))) {
-      const endpoint: HubEndpoint = { kind: "unix", socketPath };
-      this.#cached = endpoint;
-      return endpoint;
+      return { kind: "unix", socketPath };
     }
     return undefined;
   }
@@ -211,6 +203,9 @@ export class StarLiteHubClient {
     const executable = this.#options.prepareExecutable
       ? await this.#options.prepareExecutable()
       : await this.resolveExecutable();
+    // Another bridge may have finished launching, or the first probe may have timed out.
+    const recovered = await this.#discoverEndpoint();
+    if (recovered) return recovered;
     if (!executable) return undefined;
     try {
       if (this.#options.spawnDesktop) {
@@ -248,12 +243,6 @@ export class StarLiteHubClient {
   async #checkSocketHealth(socketPath: string): Promise<boolean> {
     const response = await unixHttpRequest(socketPath, "GET", "/v1/health", undefined, HEALTH_TIMEOUT_MS);
     return response?.status === 204;
-  }
-
-  async #checkEndpointHealth(endpoint: HubEndpoint): Promise<boolean> {
-    return endpoint.kind === "tcp"
-      ? this.checkHealth(endpoint.descriptor)
-      : this.#checkSocketHealth(endpoint.socketPath);
   }
 
   async registerSource(
