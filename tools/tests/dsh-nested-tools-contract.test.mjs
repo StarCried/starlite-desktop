@@ -11,8 +11,12 @@ interface SessionEventMap {
 }`;
 
 describe("DSH nested tool declaration contract", () => {
-  it.each(["tools", "executor"])("accepts the same events from their %s owner", owner => {
+  it.each(["tools", "executor", "registry"])("accepts the same events from their %s owner", owner => {
     expect(nestedToolContract({[owner]: declaration})).toEqual([]);
+  });
+  it("prefers the installed PTC registry over an older executor", () => {
+    expect(nestedToolContract({registry: declaration.replace("subCallId:", "changed:"), executor: declaration}))
+      .toEqual(["nested tool start shape"]);
   });
   it("does not use stale declarations to hide changed executor events", () => {
     expect(nestedToolContract({tools: declaration, executor: declaration.replace("subCallId: ToolCallId", "subCallId: number")}))

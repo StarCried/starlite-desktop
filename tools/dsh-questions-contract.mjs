@@ -20,12 +20,18 @@ export function questionLifecycleContract(sources) {
     ["exact live agent lookup", sources.agents, /get\(id:\s*SessionId\):\s*Agent\s*\|\s*undefined;/u],
     ["live agent directory", sources.agents, /(?:roots|list)\(\):\s*Agent\[\];/u],
   ];
+  const missing = requirements.filter(([,text,pattern])=>!pattern.test(withoutComments(text))).map(([label])=>label);
   // The list-based registry includes subagents. Its question service uses the
   // durable origin marker, not parentSession (which ordinary forks may retain).
   if (!/roots\(\):\s*Agent\[\];/u.test(withoutComments(sources.agents))) {
-    requirements.push(["subagent session origin", sources.sessions, /interface\s+SessionHeader\s*\{[^}]*readonly\s+origin\?:\s*'subagent';/u]);
+    const sessions = withoutComments(sources.sessions);
+    const origin = /interface\s+SessionHeader\s*\{[^}]*readonly\s+origin\?:\s*([^;]+);/u.exec(sessions)?.[1];
+    const definition = origin === "SessionOrigin" ? /type\s+SessionOrigin\s*=\s*([^;]+);/u.exec(sessions)?.[1] : origin;
+    const members = definition?.split("|").map(member => member.trim()) ?? [];
+    if (!members.includes("'subagent'") || !members.every(member => /^'[^']+'$/u.test(member))) {
+      missing.push("subagent session origin");
+    }
   }
-  const missing = requirements.filter(([,text,pattern])=>!pattern.test(withoutComments(text))).map(([label])=>label);
   return {kind:"timed + continued",missing};
 }
 function withoutComments(text) {return (text ?? "").replace(/\/\*[\s\S]*?\*\//gu,"");}

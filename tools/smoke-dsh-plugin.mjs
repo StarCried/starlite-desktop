@@ -4,6 +4,7 @@ import {createRequire} from "node:module";
 import {release, tmpdir} from "node:os";
 import {basename, dirname, join, resolve, sep} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
+import {resolveWebEntry} from "../packages/dsh-plugin/src/web-entry.ts";
 
 const self=fileURLToPath(import.meta.url);
 const root=resolve(dirname(self),"..");
@@ -170,12 +171,11 @@ async function worker(runtime,profile) {
   ensure(prepareProfile(PROFILE).layers.some(layer=>layer.packageName==="starlite-desktop"),"packed-plugin-bundle-not-composed");
   const running=await runProfile({environment,profile:PROFILE,patchFiles:[],args:["--host","127.0.0.1","--port","0","--no-open"]});
   try {
-    const web=running.ctx.get("webServer"),connection=running.ctx.get("connection");
+    const web=running.ctx.get("webServer");
     ensure(web?.host==="127.0.0.1"&&Number.isInteger(web.port)&&web.port>0,"loopback-web-ui-unavailable");
-    ensure(typeof connection?.authenticatedUrl==="function","web-ui-authentication-unavailable");
     const base=`http://127.0.0.1:${web.port}/`;
     const home=async()=>{
-      const target=new URL(connection.authenticatedUrl(base));
+      const target=resolveWebEntry(running.ctx);
       ensure(target.origin===new URL(base).origin,"unexpected-authentication-origin");
       let response=await fetch(target,{redirect:"manual",signal:AbortSignal.timeout(5000)});
       if(response.status>=300&&response.status<400){

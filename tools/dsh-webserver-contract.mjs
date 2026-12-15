@@ -1,3 +1,12 @@
+export function webEntryContract(webServer, connection) {
+  if (/authenticatedUrl\(baseUrl: string\): string;/u.test(connection)) return [];
+  const source = webServer.replace(/\/\*[\s\S]*?\*\//gu, "");
+  const entry = /interface\s+WebEntryUrl\s*\{([^}]*)\}/u.exec(source)?.[1] ?? "";
+  if (/'webserver\/entry-url'\(baseUrl:\s*string,\s*entries:\s*WebEntryUrl\[\]\):\s*void;/u.test(source)
+    && /\burl:\s*string;/u.test(entry) && /\bopen:\s*boolean;/u.test(entry)) return [];
+  return ["browser authentication URL"];
+}
+
 /** Public listener declarations used by authenticated loopback Web navigation. */
 export function webServerContract(source) {
   const requirements = [

@@ -8,6 +8,7 @@ import {pathToFileURL} from "node:url";
 import {runInNewContext} from "node:vm";
 import {build} from "esbuild";
 import {browserClientEntry} from "./dsh-browser-entry.mjs";
+import {resolveWebEntry} from "../packages/dsh-plugin/src/web-entry.ts";
 
 if (!process.argv[2]) throw Error("Usage: node tools/qualify-dsh-navigation.mjs <DSH package directory>");
 const packageRoot = resolve(process.argv[2]);
@@ -35,9 +36,15 @@ try {
     bundle: true, platform: "node", format: "esm", external: ["open"], logLevel: "silent"});
   const {createDshNavigator} = await import(pathToFileURL(join(temporary, "navigation.mjs")).href);
   await qualifyWebClient();
-  let credential;
+  const credentials = new Map();
   host.provide("credentials", {
-    async modifyRecord(_key, transform) {credential = await transform(credential) ?? credential; return credential;},
+    async readRecord(key) {return credentials.get(String(key));},
+    async modifyRecord(key, transform) {
+      const id = String(key);
+      const record = await transform(credentials.get(id));
+      if (record !== undefined) credentials.set(id, record);
+      return credentials.get(id);
+    },
   });
   host.provide("profileContext", {name: "desktop"});
   const opened = [];
@@ -48,6 +55,11 @@ try {
   connectionFiber = await host.plugin(connectionPackage);
   await settle();
   assert.notEqual(host.get("connection"), undefined);
+  const providerAuth = typeof host.get("connection").authenticatedUrl !== "function";
+  if (providerAuth) {
+    await host.plugin(await official("@deepseek-ai/dsh-host-authentication-token"));
+    await settle();
+  }
   await assert.rejects(navigator.open({id: "no-carrier"}), /unavailable/u);
   let base, cookie;
   const mountWebServer = async () => {
@@ -63,10 +75,11 @@ try {
       // Same observable outcome as the official static frontend: an unclaimed
       // POST must be 405, making a silently missing RPC route fail this test.
       if (request.method !== "GET" && request.method !== "HEAD") {response.writeHead(405); response.end(); return;}
-      if (host.get("connection").authorizeIndex(request, response)) response.end("fixture");
+      if (host.get("connection").authorizeIndex?.(request, response)) response.end("fixture");
+      else if (!response.headersSent) {response.writeHead(401); response.end();}
     });
     base = `http://127.0.0.1:${server.port}/`;
-    const authenticated = await fetch(host.get("connection").authenticatedUrl(base), {redirect: "manual"});
+    const authenticated = await fetch(resolveWebEntry(host), {redirect: "manual"});
     assert.equal(authenticated.status, 303);
     cookie = authenticated.headers.get("set-cookie").split(";", 1)[0];
     await authenticated.body?.cancel();
@@ -114,7 +127,8 @@ try {
   const previous = await call("listen", {clientRef: crypto.randomUUID()}, new AbortController().signal);
   assert.equal(previous.ok, true);
   await connectionFiber.dispose(); await settle(); await rejected;
-  assert.equal((await fetch(url(), {method: "POST", headers, body: JSON.stringify(envelope)})).status, 405);
+  // With Connection removed, the new WebServer rejects admission before its fallback.
+  assert.equal((await fetch(url(), {method: "POST", headers, body: JSON.stringify(envelope)})).status, providerAuth ? 503 : 405);
   await assert.rejects(navigator.open({id: "not-ready"}), /unavailable/u);
   connectionFiber = await host.plugin(connectionPackage); await settle();
   const freshRef = crypto.randomUUID();

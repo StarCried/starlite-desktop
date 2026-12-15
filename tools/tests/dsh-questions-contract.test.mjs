@@ -25,6 +25,11 @@ stateOf(session: Session, key: string): unknown;`};
 const listBased = {...current, agents: `get(id: SessionId): Agent | undefined; list(): Agent[];`,
  sessions: `interface SessionHeader { readonly parentSession?: SessionId; readonly origin?: 'subagent'; }`};
 describe("typed public question lifecycle contracts",()=>{
+ it("checks the subagent member of the SessionOrigin union used by DSH 0.3",()=>{
+  const sessions = "interface SessionHeader { readonly origin?: SessionOrigin; } type SessionOrigin = 'side' | 'subagent' | 'rewind';";
+  expect(questionLifecycleContract({...listBased,sessions}).missing).toEqual([]);
+  expect(questionLifecycleContract({...listBased,sessions:sessions.replace("'subagent'", "'other'")}).missing).toContain("subagent session origin");
+ });
  it("accepts the list-based registry with the explicit Session origin marker",()=>{
   expect(questionLifecycleContract(listBased)).toEqual({kind:"timed + continued",missing:[]});
  });

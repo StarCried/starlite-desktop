@@ -82,6 +82,25 @@ describe("exact companion navigation",()=>{
     }finally{await rm(directory,{recursive:true,force:true});}
   });
 
+  it("uses only the active listener's open entry and keeps session hints out of the request", async () => {
+    const web = {host: "127.0.0.1", port: 4194};
+    const open = vi.fn(async (_url: string) => undefined);
+    const provider = {open: true, url: "http://127.0.0.1:4194/?token=fixture"};
+    const emit = vi.fn((_subject: object, _event: string, _base: string, entries: typeof provider[]) => {
+      entries.push({open: false, url: "http://127.0.0.1:4194/?token=hidden"}, provider);
+    });
+    const context = {get: (name: string) => name === "webServer" ? web : {}, emit};
+    await openDshSession(context, {id: "the session"}, open);
+    expect(emit).toHaveBeenCalledWith(web, "webserver/entry-url", "http://127.0.0.1:4194/", expect.any(Array));
+    expect(open).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:4194/?token=fixture#companionSession=the+session");
+    for (const url of ["http://127.0.0.1:4195/", "http://user@127.0.0.1:4194/", "invalid"]) {
+      provider.url = url;
+      await expect(openDshSession(context, undefined, open)).rejects.toThrow("Web UI unavailable");
+    }
+    provider.open = false;
+    await expect(openDshSession(context, undefined, open)).rejects.toThrow("Web UI unavailable");
+    expect(open).toHaveBeenCalledOnce();
+  });
   it("opens the authenticated Web UI home only for an explicit absent session",async()=>{
     const open=vi.fn(async(_url:string)=>undefined);
     const context={get:(name:string)=>name==="webServer"?{host:"127.0.0.1",port:4194}:{authenticatedUrl:(url:string)=>`${url}?launchToken=private#stale-hint`}};

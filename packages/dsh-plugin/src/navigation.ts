@@ -1,9 +1,9 @@
 import {spawn} from "node:child_process";
 import {DesktopNavigationBroker, DESKTOP_NAVIGATION_TIMEOUT_MS} from "./desktop-navigation.js";
 import {NAVIGATION_CHANNEL, object, sessionIdentity, type HostNavigationRpc} from "./navigation-rpc.js";
+import {resolveWebEntry, type WebEntryContext} from "./web-entry.js";
 
-interface Services {
-  get?(name:string):unknown;
+interface Services extends WebEntryContext {
   webServer?: unknown;
   extend?(metadata: {webServer: unknown}): Services;
   inject?(dependencies: string[], callback: (scope: Services) => (() => Promise<void>) | undefined): {dispose(): Promise<void>};
@@ -79,15 +79,9 @@ export function createDshNavigator(context: Services, openUrl = openLocalBrowser
 }
 /** An undefined key explicitly opens the Web UI home; supplied keys must identify a session. */
 export async function openDshSession(context:Services,key:unknown,openUrl=openLocalBrowser):Promise<void>{
-  const session=record(key), web=record(context.get?.("webServer")), connection=record(context.get?.("connection"));
+  const session=record(key);
   if(key!==undefined&&(typeof session?.id!=="string"||!session.id||session.id.length>256||Array.from(session.id).some(c=>c.charCodeAt(0)<32)))throw Error("DSH session unavailable");
-  if(web?.host!=="127.0.0.1"||!Number.isInteger(web.port)||Number(web.port)<1||Number(web.port)>65535
-    ||typeof connection?.authenticatedUrl!=="function")throw Error("DSH Web UI unavailable");
-  const url=new URL(`http://127.0.0.1:${web.port}/`);
-  const authenticated=(connection.authenticatedUrl as (base:string)=>unknown).call(connection,url.href);
-  if(typeof authenticated!=="string")throw Error("DSH Web UI unavailable");
-  const target=new URL(authenticated);
-  if(target.origin!==url.origin||target.pathname!=="/")throw Error("DSH Web UI unavailable");
+  const target=resolveWebEntry(context);
   // DSH's authentication redirect drops query parameters. A browser-owned
   // fragment survives that redirect and never enters an HTTP request/log.
   target.hash=key===undefined?"":new URLSearchParams({companionSession:session!.id as string}).toString();

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { navigationContract } from "./dsh-navigation-contract.mjs";
 import { desktopNavigationContract } from "./dsh-desktop-contract.mjs";
 import { questionLifecycleContract } from "./dsh-questions-contract.mjs";
-import { webServerContract } from "./dsh-webserver-contract.mjs";
+import { webEntryContract, webServerContract } from "./dsh-webserver-contract.mjs";
 import { nestedToolContract } from "./dsh-nested-tools-contract.mjs";
 
 const dshRoot = resolve(
@@ -29,6 +29,7 @@ const approval = [
   await source("dsh-user-approval/lib/types/types.d.ts"),
 ].join("\n");
 const nestedTools = nestedToolContract({
+  registry: await optionalSource("dsh-tool-registry-ptc/lib/types/types.d.ts"),
   tools: await optionalSource("dsh-tools/lib/types/types.d.ts"),
   executor: await optionalSource("dsh-tool-executor-ptc/lib/types/types.d.ts"),
 });
@@ -72,7 +73,6 @@ const requirements = [
   ["question choices and multiple selection", questions, /options\?: AskUserQuestionOption\[\];[\s\S]{0,200}multiSelect\?: boolean;/u],
   ["question answer shape", questions, /selected: string\[\];[\s\S]{0,160}custom\?: string;/u],
   ["session title read", titles, /get\(session: Session\): SessionTitleSnapshot \| undefined;/u],
-  ["browser authentication URL", connection, /authenticatedUrl\(baseUrl: string\): string;/u],
   ["agent/status payload", agent, /'agent\/status'[\s\S]{0,500}payload:\s*\{[\s\S]{0,180}agent:\s*Agent;[\s\S]{0,180}status:\s*AgentStatus;/u],
   ["agent/error payload", agent, /'agent\/error'[\s\S]{0,500}payload:\s*\{[\s\S]{0,180}agent:\s*Agent;[\s\S]{0,300}error:\s*unknown;/u],
   ["session/event callback", sessionIndex, /'session\/event'[^\n]*session:\s*Session,\s*event:\s*SessionEvent/u],
@@ -97,7 +97,7 @@ const requirements = [
 
 const missing = requirements
   .filter(([, contents, pattern]) => !pattern.test(contents))
-  .map(([name]) => name).concat(navigation.missing,questionLifecycle.missing,webServerContract(webServer),nestedTools);
+  .map(([name]) => name).concat(navigation.missing,questionLifecycle.missing,webServerContract(webServer),webEntryContract(webServer, connection),nestedTools);
 
 if (missing.length > 0) {
   throw new Error(
