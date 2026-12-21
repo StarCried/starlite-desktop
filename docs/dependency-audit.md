@@ -21,12 +21,16 @@ with a stale/offline database. New vulnerabilities or informational warnings,
 changed warning kinds/versions, expired exceptions, scanner/network failures,
 and incomplete reports fail the check.
 
-## Reviewed baseline: 2026-11-20
+## Reviewed baseline: 2026-12-21
 
 | Scan | Result |
 | --- | --- |
-| `pnpm audit --json` | 208 dependencies, no reported vulnerabilities |
+| `pnpm audit --json` | 215 dependencies, no reported vulnerabilities |
 | Full desktop Cargo.lock, cargo-audit 0.22.2 | 500 dependencies, 0 vulnerability entries, 10 unmaintained notices, 1 unsoundness warning |
+
+Vite is updated from 8.2.4 to 8.2.6, including the upstream fix for
+[network-exposed development server remote code execution](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+It is a development build and test dependency and is not shipped inside the desktop runtime.
 
 Happy DOM is updated from 20.11.0 to 21.0.4, including the upstream fix for
 [ESM import-alias code execution](https://github.com/advisories/GHSA-834v-8h66-3h79).
@@ -41,9 +45,11 @@ edges to the already installed windows-sys 0.61.2 within their declared ranges;
 no new windows-sys version is introduced.
 
 The review used RustSec database
-`074ea9a7ed619f511b5b7374c7a97e98d1e98be4` and the locked Windows target graph.
-The existing warnings retain their exact versions, kinds and target exposure.
-The new `chrono` maintenance notice is also absent from the supported Windows
+`6fe4086e32f60eab01f048dee05c271c9b681994` and the locked Windows target graph.
+The existing warnings retain their exact versions, kinds and target exposure
+(`tauri-utils 2.11.1` still depends on `urlpattern` and `tauri 2.13.1` raises
+the minimum Rust version to 1.92 above the crate's 1.85 baseline).
+The `chrono` maintenance notice remains absent from the supported Windows
 graph. Raw findings and the gate summary remain in the ignored
 `target/dependency-audit/` directory. These are point-in-time results; run the
 online gate again for each release.
