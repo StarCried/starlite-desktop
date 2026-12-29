@@ -84,19 +84,19 @@
       {
         "id": "RUSTSEC-2026-0370",
         "package": "zvariant",
-        "version": "5.14.0",
+        "version": "5.15.1",
         "kind": "unmaintained",
         "inactiveOnTarget": true,
-        "reviewBy": "2027-01-20",
+        "reviewBy": "2027-01-28",
         "reason": "Transitive non-Windows dependency retained in the cross-platform Tauri lockfile; absent from the supported x86_64-pc-windows-msvc graph, which this gate rechecks. Keep the exact warning visible and revisit upstream migration."
       },
       {
         "id": "RUSTSEC-2026-0372",
         "package": "zvariant_derive",
-        "version": "5.14.0",
+        "version": "5.15.1",
         "kind": "unmaintained",
         "inactiveOnTarget": true,
-        "reviewBy": "2027-01-20",
+        "reviewBy": "2027-01-28",
         "reason": "Transitive non-Windows dependency retained in the cross-platform Tauri lockfile; absent from the supported x86_64-pc-windows-msvc graph, which this gate rechecks. Keep the exact warning visible and revisit upstream migration."
       },
       {
@@ -105,8 +105,17 @@
         "version": "0.18.5",
         "kind": "unsound",
         "inactiveOnTarget": true,
-        "reviewBy": "2027-01-20",
+        "reviewBy": "2027-01-28",
         "reason": "Transitive non-Windows dependency retained in the cross-platform Tauri lockfile; absent from the supported x86_64-pc-windows-msvc graph, which this gate rechecks. Keep the exact warning visible and revisit upstream migration."
+      },
+      {
+        "id": "RUSTSEC-2026-0717",
+        "package": "tao",
+        "version": "0.35.3",
+        "kind": "unsound",
+        "inactiveOnTarget": false,
+        "reviewBy": "2027-01-28",
+        "reason": "Linux and BSD X11 null-pointer dereference when XOpenDisplay fails in tao 0.35.3 (present in the supported x86_64-pc-windows-msvc crate graph via tauri-runtime-wry 2.11.4, though the affected X11 code path is not compiled on Windows). Upstream tao >=0.37.2 belongs to the Tauri 2.13+ (Rust 1.92) upgrade path."
       }
     ],
     "target": "x86_64-pc-windows-msvc"

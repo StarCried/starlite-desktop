@@ -21,12 +21,21 @@ with a stale/offline database. New vulnerabilities or informational warnings,
 changed warning kinds/versions, expired exceptions, scanner/network failures,
 and incomplete reports fail the check.
 
-## Reviewed baseline: 2026-12-21
+## Reviewed baseline: 2026-12-29
 
 | Scan | Result |
 | --- | --- |
 | `pnpm audit --json` | 215 dependencies, no reported vulnerabilities |
-| Full desktop Cargo.lock, cargo-audit 0.22.2 | 500 dependencies, 0 vulnerability entries, 10 unmaintained notices, 1 unsoundness warning |
+| Full desktop Cargo.lock, cargo-audit 0.22.2 | 500 dependencies, 0 vulnerability entries, 10 unmaintained notices, 2 unsoundness warnings |
+
+`zbus` is updated from 5.19.0 to 5.19.1 (pulling `zbus_macros` 5.19.1,
+`zvariant` 5.15.1, `zvariant_derive` 5.15.1, and `zvariant_utils` 4.2.0), the
+compatible patch for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)
+(D-Bus unknown header field connection cutoff). `field-offset` is updated from
+the yanked 0.3.6 release to 0.3.8. Both dependency chains are non-Windows
+entries in the cross-platform Tauri lockfile, patched directly so the full
+lockfile has zero vulnerability or yanked-crate findings.
 
 Vite is updated from 8.2.4 to 8.2.6, including the upstream fix for
 [network-exposed development server remote code execution](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
@@ -45,8 +54,8 @@ edges to the already installed windows-sys 0.61.2 within their declared ranges;
 no new windows-sys version is introduced.
 
 The review used RustSec database
-`6fe4086e32f60eab01f048dee05c271c9b681994` and the locked Windows target graph.
-The existing warnings retain their exact versions, kinds and target exposure
+`488409539a41dad06af92ce9b896740d80d25e19` and the locked Windows target graph.
+The existing warnings retain their exact kinds and target exposure
 (`tauri-utils 2.11.1` still depends on `urlpattern` and `tauri 2.13.1` raises
 the minimum Rust version to 1.92 above the crate's 1.85 baseline).
 The `chrono` maintenance notice remains absent from the supported Windows
@@ -68,9 +77,10 @@ following narrowly scoped decisions have individual review deadlines in
 | unic-ucd-version 0.9.0 | [RUSTSEC-2025-0098](https://rustsec.org/advisories/RUSTSEC-2025-0098.html) | Supported Windows graph |
 | proc-macro-error 1.0.4 | [RUSTSEC-2024-0370](https://rustsec.org/advisories/RUSTSEC-2024-0370.html) | Absent from supported Windows graph |
 | zbus_names 4.3.4 | [RUSTSEC-2026-0371](https://rustsec.org/advisories/RUSTSEC-2026-0371.html) | Absent from supported Windows graph |
-| zvariant 5.14.0 | [RUSTSEC-2026-0370](https://rustsec.org/advisories/RUSTSEC-2026-0370.html) | Absent from supported Windows graph |
-| zvariant_derive 5.14.0 | [RUSTSEC-2026-0372](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) | Absent from supported Windows graph |
+| zvariant 5.15.1 | [RUSTSEC-2026-0370](https://rustsec.org/advisories/RUSTSEC-2026-0370.html) | Absent from supported Windows graph |
+| zvariant_derive 5.15.1 | [RUSTSEC-2026-0372](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) | Absent from supported Windows graph |
 | glib 0.18.5 | [RUSTSEC-2024-0429](https://rustsec.org/advisories/RUSTSEC-2024-0429.html) | Unsoundness warning, absent from supported Windows graph |
+| tao 0.35.3 | [RUSTSEC-2026-0717](https://rustsec.org/advisories/RUSTSEC-2026-0717.html) | Unsoundness warning in Linux/BSD X11 `XOpenDisplay` path; crate is in supported Windows graph (`tao >=0.37.2` requires Tauri 2.13+ / Rust 1.92) |
 
 The five UNIC notices are **maintenance notices, not reported security
 vulnerabilities**. Their active chain is `urlpattern 0.3.0 → tauri-utils 2.9.3 →
